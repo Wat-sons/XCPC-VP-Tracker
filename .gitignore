@@ -1,4 +1,7 @@
 _browser/
+node_modules/
+test-results/
+playwright-report/
 _gen.log
 _verify.txt
 _domtest.txt

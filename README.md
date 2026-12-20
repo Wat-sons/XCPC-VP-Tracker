@@ -1,14 +1,16 @@
-# XCPC VP 打卡台
+# NEON ARENA · XCPC VP 打卡台
 
-给你（quchen / Wat-sons）打 XCPC 虚拟赛（VP）用的可视化面板。数据全部来自
-[XCPC-Solutions](https://github.com/Wat-sons/XCPC-Solutions) 仓库，不手工维护。
+给你（quchen / Wat-sons）打 XCPC 虚拟赛（VP）用的 **赛博朋克 × 像素艺术** 训练终端：把每一场打卡，包装成未来电竞基地里的训练任务。数据全部来自 [XCPC-Solutions](https://github.com/Wat-sons/XCPC-Solutions) 仓库，不手工维护。
 
 **在线版：<https://wat-sons.github.io/XCPC-VP-Tracker/>**
 
+> **V2.0 · NEON ARENA**（2026-12-20）：完整视觉重构。`xcpc-vp-tracker-v2` 存档、JSON 导入导出格式和既有打卡逻辑保持不变，旧存档无需迁移。
+>
+> 验证结果见 [NEON ARENA QA 记录](docs/NEON-ARENA-QA.md)，视觉与数据口径见 [设计稿](docs/superpowers/specs/2026-12-20-neon-arena-design.md)。
+
 ## 它解决什么问题
 
-`XCPC-Solutions` 里的题解是散在 `solutions/CCPC/Regionals/2020/.../D/quchen_D.cpp`
-这种目录里的，看的时候不知道：
+`XCPC-Solutions` 里的题解是散在 `solutions/CCPC/Regionals/2020/.../D/quchen_D.cpp` 这种目录里的，看的时候不知道：
 
 - 一共收了哪些赛站、每站多少题、我自己过了哪些；
 - 哪几场我打过 VP、哪几场还没碰；
@@ -23,19 +25,54 @@
 |---|---|
 | 整场 VP 勾选 | 卡片右侧「已 VP」按钮，标记这场打过了 |
 | **CF 自动同步** | 从 Codeforces 抓你的提交，**有 `VIRTUAL` 标记的比赛自动打勾**，AC 过的题自动标「已过」 |
-| 单题勾选 | 点题号方块循环切换 **未做 → 已过 → 待复习**；右键直接清空 |
+| 单题勾选 | 点题号方块循环切换 **未做 → 已过 → 待复习**；右键（或聚焦后按 Delete）直接清空 |
 | 自动预勾选 | 仓库里**已有你题解**的题也会自动勾成「已过」 |
 | 双进度条 | 顶部同时显示「整场 VP 完成度」和「单题通过度」 |
 | 筛选排序 | 按 CCPC/ICPC、区域赛/网络赛/省赛、年份、状态筛选；可按未过题数或完成度排序 |
 | 开打入口 | 每张卡片直接给 QOJ / CF Gym / VJudge 链接，以及仓库题解和外链题解的入口 |
 | 进度导出导入 | 导出 JSON 备份，换设备时导入恢复 |
+| 玩家等级 | 根据真实已过题数和已 VP 数实时计算等级、称号与 EXP |
+| 像素任务档案 | 编号、状态、进度轨道、题目像素格、AC 绿色反馈、待复习黄色呼吸框、CF 青边、未收录虚线框 |
+| 成就系统 | 4 项全部由当前真实状态推导；解锁弹窗与可选 8-bit 音效默认静音 |
+| 移动端 | ≥44px 主要触控目标、筛选自动换行、成就折叠、无横向溢出；尊重 `prefers-reduced-motion` |
 
 **覆盖范围**：160 场（链接表的 72 场 + CF 上打过但链接表没收的 88 场），1344 道题。
 
-## CF 同步是怎么判定"VP 过"的
+## NEON ARENA 视觉与游戏化口径
 
-这是整个项目里最需要说清楚的一件事。CF 的 `user.status` 接口每条提交都带
-`author.participantType`，实测取值和含义：
+### 界面
+
+- 顶部为像素城市 Hero + 玩家档案卡 `QUCHEN_`；其下是四张 HUD（赛站 / 已 VP / 进行中 / VP 完成率）与题目通过次读数。
+- Mission Control 保留并重新排布了全部筛选与操作：搜索、赛制、类型、年份、状态、排序、展开/收起、导出/导入/重置。
+- 赛站是 RPG 任务档案卡：编号、标题、外链、状态、进度轨道、整场 VP 与题目展开区；题目方块的状态视觉与原有语义一一对应。
+- 成就栏在桌面为粘性侧栏，移动端默认折叠成一行（可展开），不挡住赛站列表。
+- 设计令牌：底色 `#10111B`、面板 `#211D33/#24243B`、紫 `#A855F7`、青 `#21E6D0`、粉 `#FF4FA3`、绿 `#42E695`、黄 `#F0C75E`；字体 Press Start 2P / JetBrains Mono 本地托管，运行时零外部资源。
+
+### 等级与 EXP
+
+只使用当前真实进度，没有虚构历史数据：
+
+```text
+EXP  = 已过题 × 10 + 已 VP × 50
+升到 L 级所需累计 EXP = 250 × L × (L - 1)
+```
+
+当前等级、段内百分比和下一级门槛都由上面两式实时计算；称号按等级段映射（ROOKIE → INITIATE → CODE EXPLORER → ARENA TACTICIAN → ALGORITHM ACE → NEON LEGEND）。
+
+### 成就
+
+| 成就 | 解锁条件 | 数据来源 |
+|---|---|---|
+| FIRST BLOOD | ≥1 场已 VP | `vp` 状态 |
+| PERFECT RUN | ≥1 场「已 VP 且当场全部题已过」 | `vp` + `prob` |
+| PROBLEM HUNTER | 累计已过题 ≥100 | `prob`（含自动预勾选） |
+| ARCHIVIST | ≥10 场带仓库题解 | `data.js` 的 `solutionDir` |
+
+**NIGHT OWL / CONSISTENCY 未启用**：旧存档没有训练时间戳，不能从已有进度倒推出日期；页面在成就栏明确注明，不伪造解锁。若以后要启用，需要先设计并迁移真实的训练记录格式，而不是从现有状态反推。
+
+## CF 同步是怎么判定 "VP 过" 的
+
+这是整个项目里最需要说清楚的一件事。CF 的 `user.status` 接口每条提交都带 `author.participantType`，实测取值和含义：
 
 | 值 | 含义 | 算不算 VP |
 |---|---|---|
@@ -48,10 +85,9 @@
 
 - **40 场有 `VIRTUAL` 标记** → 面板自动打勾
 - **68 场是正式参赛** → 面板不勾（那是打比赛，不是 VP）
-- **393 场只有 PRACTICE** → 面板不勾，但会在卡片里注明"CF 只有赛后补题记录（不算 VP）"
+- **393 场只有 PRACTICE** → 面板不勾，但会在卡片里注明 "CF 只有赛后补题记录（不算 VP）"
 
-> 注意：CF 的**排行榜接口不返回 VP 选手**（只返回正式选手），所以不能靠排行榜判断；
-> 必须用 `user.status` 里的 `participantType`。
+> 注意：CF 的**排行榜接口不返回 VP 选手**（只返回正式选手），所以不能靠排行榜判断；必须用 `user.status` 里的 `participantType`。
 
 ## QOJ 同步
 
@@ -63,18 +99,18 @@ $env:QOJ_PASS = "你的密码"      # 只用于本次登录，不写入任何文
 python scripts\sync_qoj.py
 ```
 
-成功会生成 `qoj-progress.json`。**注意**：QOJ 的页面结构属于内部实现，
-如果它改版，解析会失效 —— 脚本在解析到 0 条时会明确报警，不会静默成功。
+成功会生成 `qoj-progress.json`。**注意**：QOJ 的页面结构属于内部实现，如果它改版，解析会失效 —— 脚本在解析到 0 条时会明确报警，不会静默成功。
 
 ## 进度存在哪
 
 存在**你本机浏览器的 `localStorage`**，不上传任何数据、不需要登录。
 好处是随便勾；代价是换浏览器/换设备不同步 —— 用「导出进度 / 导入进度」手动搬。
 
-**优先级**：你手动勾的永远优先。CF 同步来的标记带 `·CF` 角标，
-你点一下就会变回手动状态，之后重新同步也不会覆盖你的选择。
+存档键仍是 `xcpc-vp-tracker-v2`，字段仍是 `{vp, prob, open, seeded}`；导出 JSON 的顶层字段仍是 `app / version / exportedAt / vp / prob / seeded`。导入兼容最早版本把 `seeded` 写成数组的旧档（读入时归一化为 `{repo:[...], cf:[]}`）。
 
-清空浏览器数据会丢进度，重要节点建议导出备份。
+**优先级**：你手动勾的永远优先。CF 同步来的标记带 `·CF` 角标；你点一下就会变回手动状态（`src:"me"`），之后重新同步不会覆盖你的选择，包括手动取消的 VP 标记。
+
+提示音开关单独存在 `xcpc-vp-sound-v1`（默认关闭，不进入导出 JSON）。清空浏览器数据会丢进度，重要节点建议导出备份。
 
 ## 数据是怎么来的
 
@@ -109,33 +145,48 @@ python scripts\build_page_data.py
 
 - **实线方块**：该题号在仓库里已有你的题解，或 CF 上已 AC。
 - **蓝色边框 + CF 角标**：这条「已过」是 CF 同步来的（仓库里没有题解）。
-- **虚线方块**：按该赛站**官方题数**从 A 起补齐的占位题号。
+- **虚线方块**：按该赛站**官方题数**从 A 起补齐的占位题号，表示仓库尚未收录这道题。
+- **黄色框与 ↻**：待复习；**绿色实心与 ✓**：已过。状态切换的像素动画不改变状态语义。
 
 ## 目录
 
-```
-index.html                  面板本体（单文件，无外部依赖）
+```text
+index.html                  语义骨架、像素图标 sprite、页面区块
+assets/neon-arena.css       视觉系统 / 响应式 / 动效 / reduced motion
+assets/neon-arena.js        状态、渲染、成就、音效（原单文件逻辑迁移）
+assets/neon-city.svg        像素城市天际线（原创绘制）
+assets/pixel-operator.svg   像素玩家头像（原创绘制）
+assets/fonts/               Press Start 2P + JetBrains Mono 与 OFL 许可证
 data.js                     赛站与题解数据
 cf-progress.js              CF 抓取结果
 extra-contests.js           CF 补充比赛
 vp-data.json / cf-progress.json / extra-contests.json   对应的纯 JSON
+package.json / package-lock.json   仅开发期测试依赖（Playwright + axe），运行时不依赖 npm
+playwright.config.mjs       E2E / axe 配置（系统 Chrome）
+tests/neon.spec.mjs         11 条真实浏览器回归测试
+scripts/serve.mjs           本地静态预览（127.0.0.1:4318）
+scripts/capture-neon-screenshots.mjs  截图证据生成
 scripts/generate_data.py    赛站数据生成
 scripts/sync_codeforces.py  CF 同步
 scripts/build_extra_contests.py  补充比赛
-scripts/build_page_data.py  打包成 .js
+scripts/build_page_data.py 打包成 .js
 scripts/sync_qoj.py         QOJ 同步（需要账号密码）
-scripts/_domtest.js         页面逻辑自测
-scripts/_probe.js           CF 映射关系排查
-scripts/_vpstate.js         检查 seed 后的实际状态
+docs/superpowers/           本次设计稿与实施记录
+docs/evidence/              桌面 / 移动端真实截图
 ```
 
-## 自测
+## 本地预览与测试
 
 ```powershell
-node scripts\_domtest.js     # 页面逻辑：渲染、筛选、勾选、存储
-node scripts\_vpstate.js     # CF 同步后实际标了多少场 VP、多少题
-node scripts\_probe.js       # CF 比赛与页面卡片的映射是否完整
+npm install                  # 只安装 Playwright / axe 开发依赖
+npm run serve                # http://127.0.0.1:4318
+npm run test:e2e             # 11 条：渲染、筛选、旧存档、导入导出、成就、移动端、axe
+node scripts\capture-neon-screenshots.mjs   # 重新生成 docs/evidence 截图
 ```
+
+测试使用系统 Chrome（Playwright `channel: 'chrome'`）和真实浏览器 DOM / localStorage / 下载事件，不依赖内部函数导出。旧的内联 DOM 假环境脚本（`_domtest.js` / `_vpstate.js` / `_probe.js`）已随单文件脚本拆分移除；真实浏览器测试取代它们。
+
+当前验证记录：11/11 Playwright 测试通过，axe 无 serious / critical 违规；320 / 360 / 390 / 768 / 1024 / 1280 / 1440 宽度无横向溢出。
 
 ## 已知限制
 
@@ -143,4 +194,5 @@ node scripts\_probe.js       # CF 比赛与页面卡片的映射是否完整
 - 普通 CF Round 若你**赛后补题但没注册 VP**，面板不会打勾（这是刻意的，避免误标）。
 - QOJ 同步需要密码；QOJ 改版会导致解析失效。
 - 补充进来的 68 场"正式参赛"不是 VP，只是为了让你看到自己在 CF 上打过哪些比赛。
-
+- 训练成就 `NIGHT OWL` / `CONSISTENCY` 需要可信时间戳；当前版本不采集日期，故不启用。
+- 像素城市窗灯、粒子与 glitch 均为轻量装饰；`prefers-reduced-motion` 下全部关闭。

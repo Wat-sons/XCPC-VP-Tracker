@@ -1,0 +1,15 @@
+{
+  "name": "xcpc-vp-tracker",
+  "version": "2.0.0",
+  "private": true,
+  "description": "NEON ARENA — a local-first XCPC virtual contest training terminal.",
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1"
+  }
+}

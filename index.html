@@ -1,831 +1,427 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>XCPC VP 打卡台 · quchen</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏁</text></svg>">
-<style>
-:root{
-  --bg:#0f1216; --bg2:#161b22; --bg3:#1c232c; --line:#2b3543;
-  --fg:#e6edf3; --fg2:#9aa7b4; --fg3:#6b7a8c;
-  --accent:#3b82f6; --accent2:#1d4ed8;
-  --ok:#22c55e; --okbg:rgba(34,197,94,.14);
-  --warn:#f59e0b; --warnbg:rgba(245,158,11,.14);
-  --info:#38bdf8;
-  --radius:10px;
-  --shadow:0 1px 3px rgba(0,0,0,.4);
-}
-@media (prefers-color-scheme: light){
-  :root{
-    --bg:#f6f8fa; --bg2:#ffffff; --bg3:#eef1f5; --line:#d8dee4;
-    --fg:#1f2328; --fg2:#57606a; --fg3:#8c959f;
-    --okbg:rgba(34,197,94,.16); --warnbg:rgba(245,158,11,.18);
-    --shadow:0 1px 3px rgba(31,35,40,.12);
-  }
-}
-*{box-sizing:border-box}
-html,body{margin:0;padding:0}
-body{
-  background:var(--bg); color:var(--fg);
-  font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-  -webkit-text-size-adjust:100%;
-}
-a{color:var(--accent);text-decoration:none}
-a:hover{text-decoration:underline}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
-.wrap{max-width:1180px;margin:0 auto;padding:0 14px 60px}
-
-/* ---------- 顶栏 ---------- */
-header.top{
-  position:sticky;top:0;z-index:50;background:var(--bg2);
-  border-bottom:1px solid var(--line);box-shadow:var(--shadow);
-}
-.top .wrap{padding-top:12px;padding-bottom:12px}
-.top-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
-.brand{font-size:16px;font-weight:700;letter-spacing:.3px;margin:0}
-.brand small{font-weight:400;color:var(--fg2);margin-left:8px;font-size:12px}
-.spacer{flex:1 1 auto}
-.stat{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--fg2);white-space:nowrap}
-.stat b{color:var(--fg);font-size:14px;font-variant-numeric:tabular-nums}
-.stat .dot{width:8px;height:8px;border-radius:50%;background:var(--fg3)}
-.stat .dot.ok{background:var(--ok)} .stat .dot.warn{background:var(--warn)} .stat .dot.acc{background:var(--accent)}
-
-.bar{height:8px;background:var(--bg3);border-radius:99px;overflow:hidden;flex:1 1 160px;min-width:120px;border:1px solid var(--line)}
-.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--ok));width:0;transition:width .3s ease}
-
-/* ---------- 工具条 ---------- */
-.toolbar{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 4px;align-items:center}
-.toolbar input[type=search],.toolbar select{
-  background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:6px 9px;outline:none;
-}
-.toolbar input[type=search]{flex:1 1 170px;min-width:130px}
-.toolbar input[type=search]:focus,.toolbar select:focus{border-color:var(--accent)}
-.btn{
-  background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;
-  font-size:12.5px;transition:.15s;white-space:nowrap;
-}
-.btn:hover{border-color:var(--accent);color:var(--accent)}
-.btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.mini{padding:5px 9px;font-size:12px}
-.hint{color:var(--fg3);font-size:12px;margin:8px 2px 0}
-
-/* ---------- 赛站卡片 ---------- */
-.list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
-.card{
-  background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);
-  box-shadow:var(--shadow);overflow:hidden;
-}
-.card.done{border-color:rgba(34,197,94,.5)}
-.card > .hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:11px 13px;cursor:pointer;user-select:none}
-.card > .hd:hover{background:var(--bg3)}
-.card .caret{color:var(--fg3);transition:transform .2s;font-size:11px;width:10px}
-.card.open .caret{transform:rotate(90deg)}
-.title{font-weight:600;font-size:14.5px}
-.title .en{color:var(--fg2);font-weight:400;font-size:12.5px;margin-left:5px}
-.tag{font-size:11px;padding:1.5px 7px;border-radius:99px;border:1px solid var(--line);color:var(--fg2);white-space:nowrap}
-.tag.ccpc{color:#f59e0b;border-color:rgba(245,158,11,.45)}
-.tag.icpc{color:#38bdf8;border-color:rgba(56,189,248,.45)}
-.tag.cat{color:var(--fg3)}
-/* 各比赛类型给点颜色区分，别让 CF 的 Div 场看起来跟区域赛一样 */
-.tag.cat.regional{color:#f59e0b;border-color:rgba(245,158,11,.4)}
-.tag.cat.online{color:#4ade80;border-color:rgba(74,222,128,.4)}
-.tag.cat.provincial{color:#c084fc;border-color:rgba(192,132,252,.4)}
-.tag.cat.invitational{color:#fb7185;border-color:rgba(251,113,133,.4)}
-.tag.cat.national{color:#fbbf24;border-color:rgba(251,191,36,.5)}
-.tag.cat.collegiate{color:#2dd4bf;border-color:rgba(45,212,191,.4)}
-.tag.cat.cf-div,.tag.cat.cf-edu,.tag.cat.cf-round,.tag.cat.gym-other{color:#60a5fa;border-color:rgba(96,165,250,.4)}
-.tag.div{color:#60a5fa;border-color:rgba(96,165,250,.45);font-variant-numeric:tabular-nums}
-.tag.has{color:var(--ok);border-color:rgba(34,197,94,.45)}
-.mini-bar{width:74px;height:6px;background:var(--bg3);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
-.mini-bar>i{display:block;height:100%;background:var(--ok);width:0}
-.count{font-size:12px;color:var(--fg2);font-variant-numeric:tabular-nums;white-space:nowrap}
-.links{display:flex;gap:6px;flex-wrap:wrap}
-.links a{
-  font-size:11.5px;padding:2px 8px;border:1px solid var(--line);border-radius:6px;
-  color:var(--fg2);background:var(--bg3);
-}
-.links a:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
-.links a.qoj{color:#c084fc;border-color:rgba(192,132,252,.35)}
-.links a.cf{color:#60a5fa;border-color:rgba(96,165,250,.35)}
-.links a.vj{color:#4ade80;border-color:rgba(74,222,128,.35)}
-
-/* VP 大勾 */
-.vp{
-  display:flex;align-items:center;gap:6px;font-size:12.5px;padding:5px 10px;border-radius:8px;
-  border:1px solid var(--line);background:var(--bg3);white-space:nowrap;margin-left:auto;
-}
-.vp:hover{border-color:var(--ok)}
-.vp .box{
-  width:15px;height:15px;border-radius:4px;border:1.5px solid var(--fg3);display:grid;place-items:center;
-  font-size:11px;line-height:1;color:transparent;flex:0 0 auto;
-}
-.vp.on{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
-.vp.on .box{background:var(--ok);border-color:var(--ok);color:#04140a}
-
-/* 展开区 */
-.body{display:none;padding:0 13px 13px;border-top:1px solid var(--line)}
-.card.open .body{display:block}
-.sec-label{font-size:11.5px;color:var(--fg3);margin:11px 0 7px;letter-spacing:.4px}
-/* 题目单元：上面是勾选方块，下面是仓库题解链接 */
-.plist{display:flex;flex-wrap:wrap;gap:6px}
-.pi{display:flex;flex-direction:column;gap:3px;align-items:stretch}
-.p{
-  height:36px;min-width:44px;padding:0 8px;border-radius:8px;border:1.5px solid var(--line);
-  background:var(--bg3);display:grid;place-items:center;position:relative;
-  font-weight:600;font-size:13.5px;transition:.12s;user-select:none;cursor:pointer;
-}
-.p:hover{transform:translateY(-1px);border-color:var(--accent)}
-.p.state-solved{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
-.p.state-review{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}
-.p.unknown{border-style:dashed;color:var(--fg3)}
-.p .mk{position:absolute;top:-2px;right:1px;font-size:10px;color:var(--ok)}
-.p.state-review .mk{color:var(--warn)}
-/* CF 自动勾选的题：右上角带 CF 角标，边框用青色区分 */
-.p.from-cf{border-color:var(--info)}
-.p.from-cf.state-solved{background:rgba(56,189,248,.13);border-color:var(--info);color:var(--info)}
-.p .cfdot{
-  position:absolute;bottom:-1px;right:-1px;font-size:8px;line-height:1;
-  padding:1px 2px;border-radius:3px;background:var(--info);color:#04141f;font-weight:700;
-}
-.tag.cfvp{color:var(--info);border-color:rgba(56,189,248,.5)}
-.note.cfnote{border-left-color:var(--info);color:var(--fg2)}
-.src{display:flex;gap:3px;justify-content:center}
-.src a{font-size:9.5px;line-height:1.5;color:var(--fg3);padding:0 4px;border:1px solid var(--line);border-radius:4px;background:var(--bg2)}
-.src a:hover{color:var(--accent);border-color:var(--accent);text-decoration:none}
-.note{font-size:12px;color:var(--fg2);margin-top:9px;padding-left:10px;border-left:2px solid var(--line);white-space:pre-wrap;word-break:break-word}
-.empty{font-size:12.5px;color:var(--fg3);padding:8px 0}
-footer{color:var(--fg3);font-size:12px;margin-top:26px;line-height:1.9;border-top:1px solid var(--line);padding-top:14px}
-footer code{background:var(--bg3);padding:1px 5px;border-radius:4px}
-.toast{
-  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
-  background:var(--bg3);border:1px solid var(--line);color:var(--fg);padding:9px 16px;border-radius:99px;
-  font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.25s;z-index:99;
-}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-@media (max-width:640px){
-  .vp{margin-left:0;width:100%;justify-content:center}
-  .mini-bar{display:none}
-  .title{width:100%}
-}
-</style>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#10111b">
+<meta name="description" content="NEON ARENA — XCPC 虚拟竞赛训练终端。把每一场 VP 打卡，练成下一次正式赛的底气。">
+<title>NEON ARENA · XCPC 训练终端</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preload" href="assets/fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jetbrains-mono-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/neon-arena.css">
 </head>
 <body>
 
-<header class="top">
-  <div class="wrap">
-    <div class="top-row">
-      <h1 class="brand">🏁 XCPC VP 打卡台<small>quchen · TYUT</small></h1>
-      <div class="stat"><span class="dot acc"></span>赛站 <b id="s-contest">0</b></div>
-      <div class="stat"><span class="dot ok"></span>已 VP <b id="s-vp">0</b></div>
-      <div class="stat"><span class="dot warn"></span>进行中 <b id="s-doing">0</b></div>
-      <div class="bar" title="整场 VP 完成进度"><i id="s-bar"></i></div>
-      <div class="stat"><b id="s-pct">0%</b></div>
+<a class="skip-link" href="#archive">跳到赛站档案</a>
+
+<div class="boot" id="boot" aria-hidden="true">
+  <div class="boot__panel">
+    <div class="boot__brand">NEON ARENA</div>
+    <p class="boot__line">INITIALIZING TRAINING TERMINAL<span class="boot__ellipsis">...</span></p>
+    <div class="boot__bar"><i></i></div>
+    <p class="boot__meta">PLAYER_001 <span>//</span> LOCAL STORAGE LINK <span>//</span> OK</p>
+  </div>
+</div>
+
+<div class="crt-overlay" aria-hidden="true"></div>
+
+<!-- Inline icon sprite. Every icon is drawn on a 24px grid to stay crisp at UI sizes. -->
+<svg class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="icon-logo" viewBox="0 0 24 24">
+    <path d="M2 2h8v2h2v4h2v4h-2v4h-2v4H2v-3h6v-3H5v-3H2v-3h6V5H2z" fill="currentColor"/>
+    <path d="M15 2h7v3h-4v3h4v3h-4v3h4v3h-4v3h-7v-4h4v-3h-4v-3h4V8h-4V5h4z" fill="currentColor" opacity=".55"/>
+  </symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24">
+    <path d="M9 3h8v2h2v8h-2v2h-8v-2H7V5h2zm2 3v6h4V6zm6 11h2v2h2v2h2v2h-4v-2h-2z" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-expand" viewBox="0 0 24 24">
+    <path d="M3 3h7v3H6v4H3zm11 0h7v7h-3V6h-4zM3 14h3v4h4v3H3zm15 0h3v7h-7v-3h4z" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-collapse" viewBox="0 0 24 24">
+    <path d="M3 3h7v7H7V6H3zm11 0h7v3h-4v4h-3zM3 14h7v7H3v-3h4v-4zm11 0h7v7h-7v-3h4v-4z" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-download" viewBox="0 0 24 24">
+    <path d="M10 3h4v9h4v3h-2v2h-2v2h-4v-2H8v-2H6v-3h4zm-7 15h18v3H3z" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-upload" viewBox="0 0 24 24">
+    <path d="M10 21h4v-9h4v-3h-2V7h-2V5h-4v2H8v2H6v3h4zm-7-18h18v3H3z" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-reset" viewBox="0 0 24 24">
+    <path d="M4 4h8v3h2v2h2v6h-2v2h-2v2H6v-2H4v-2h4v1h4v-2h2v-4h-2V8H8v3H5V8H3V6h1z" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-chevron" viewBox="0 0 24 24">
+    <path d="M8 4h3v2h2v2h2v2h2v4h-2v2h-2v2h-2v2H8v-4h2v-2h2v-4h-2V8H8z" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-sound-off" viewBox="0 0 24 24">
+    <path d="M3 9h4V6h3v12H7v-3H3zm10-1h2v2h2v2h2v2h-2v2h-2v2h-2v-3h1v-1h1v-4h-1v-1h-1z" fill="currentColor"/>
+    <path d="M4 4h2v2h2v2h2v2h2v2h2v2h2v2h2v-2h2v2h2v2h-2v2h-2v-2h-2v-2h-2v-2h-2v-2H8V8H6V6H4z" fill="currentColor" opacity=".7"/>
+  </symbol>
+  <symbol id="icon-sound-on" viewBox="0 0 24 24">
+    <path d="M3 9h4V6h3v12H7v-3H3zm10 0h2v2h2v2h-2v2h-2v-2h-2v-2h2zm5-3h2v2h2v8h-2v2h-2v-2h1v-8h-1z" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-crosshair" viewBox="0 0 24 24">
+    <path d="M10 2h4v4h4v4h4v4h-4v4h-4v4h-4v-4H6v-4H2v-4h4V6h4zm1 5v2h2v2h2v2h-2v2h-2v2h2v1h2v-2h2v-2h2v-4h-2V8h-2V7h-2z" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-crown" viewBox="0 0 24 24">
+    <path d="M3 6h4v4h2V6h6v4h2V6h4v13H3zm3 10v1h12v-1z" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-hunter" viewBox="0 0 24 24">
+    <path d="M9 2h6v3h4v4h3v6h-3v4h-4v3H9v-3H5v-4H2V9h3V5h4zm0 6v2H7v4h2v2h2v2h2v-2h2v-2h2v-4h-2V8h-2V6h-2v2z" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-archive" viewBox="0 0 24 24">
+    <path d="M3 3h18v6H3zm3 9h12v2h3v7H3v-7h3zm3 3v3h6v-3z" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-arrow-up" viewBox="0 0 24 24">
+    <path d="M10 3h4v2h2v2h2v4h-4V9h-1V7h-2v14h-4V7H5v2H3V7h2V5h2V3z" fill="currentColor"/>
+  </symbol>
+</svg>
+
+<header class="site-header" id="top">
+  <div class="topbar shell">
+    <a class="neon-brand" href="#top">
+      <svg class="brand-mark" aria-hidden="true" focusable="false"><use href="#icon-logo"></use></svg>
+      <span class="brand-copy">
+        <span class="brand-title">NEON ARENA</span>
+        <span class="brand-subtitle">XCPC TRAINING SYSTEM</span>
+      </span>
+    </a>
+    <div class="sys-line">
+      <span class="sys-status"><i aria-hidden="true"></i>SYSTEM ONLINE</span>
+      <span class="sys-divider" aria-hidden="true">//</span>
+      <time id="sys-date" datetime="">----.--.--</time>
+      <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" aria-label="提示音默认静音，点击开启" title="提示音默认静音">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-sound-off"></use></svg>
+        <span id="sound-label">SOUND OFF</span>
+      </button>
     </div>
-    <div class="top-row" style="margin-top:9px">
-      <div class="stat"><span class="dot"></span>题目 <b id="s-prob">0</b></div>
-      <div class="stat"><span class="dot ok"></span>已过题 <b id="s-solved">0</b></div>
-      <div class="stat" style="color:var(--fg3)">（仓库题解 + CF 已 AC = 自动预勾选）</div>
-      <div class="bar" title="单题通过进度"><i id="s-bar2"></i></div>
-      <div class="stat"><b id="s-pct2">0%</b></div>
+  </div>
+
+  <div class="shell hero">
+    <div class="cityscape" aria-hidden="true">
+      <img src="assets/neon-city.svg" alt="" width="1440" height="280">
+    </div>
+    <div class="hero__inner">
+      <div class="hero__copy">
+        <p class="eyebrow"><span class="eyebrow__tick" aria-hidden="true"></span>TRAINING TERMINAL / NODE 001</p>
+        <h1 class="hero__title" data-text="NEON ARENA">NEON ARENA</h1>
+        <p class="hero__subtitle">XCPC <span aria-hidden="true">//</span> COMPETITIVE TRAINING SYSTEM</p>
+        <p class="hero__lead">把每一场虚拟赛，练成下一次正式赛的底气。</p>
+        <div class="hero__chips" aria-label="终端特性">
+          <span class="hero-chip">LOCAL-FIRST</span>
+          <span class="hero-chip">NO LOGIN</span>
+          <span class="hero-chip hero-chip--live"><i aria-hidden="true"></i>ARCHIVE LINKED</span>
+        </div>
+      </div>
+
+      <section class="player-card" aria-labelledby="player-name">
+        <div class="player-card__top">
+          <span>PLAYER PROFILE</span>
+          <span class="player-card__number">/ 001</span>
+        </div>
+        <div class="player-card__body">
+          <div class="player-avatar">
+            <img src="assets/pixel-operator.svg" alt="" width="148" height="148">
+          </div>
+          <div class="player-info">
+            <div class="player-handle">
+              <h2 id="player-name">QUCHEN_</h2>
+              <span class="player-tag">TYUT</span>
+            </div>
+            <p class="player-role">COMPETITIVE PROGRAMMING ENTHUSIAST</p>
+            <div class="player-rankline">
+              <span id="player-level">LV. 01</span>
+              <span class="rank-dot" aria-hidden="true">·</span>
+              <span id="player-rank">ROOKIE</span>
+              <span id="exp-text">0% EXP</span>
+            </div>
+            <div class="exp-track" id="exp-bar" role="progressbar" aria-label="当前等级经验进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <i id="exp-fill"></i>
+            </div>
+            <div class="exp-meta">
+              <span id="exp-current">0 XP</span>
+              <span>NEXT LV <b id="exp-next">--</b></span>
+            </div>
+          </div>
+        </div>
+        <p class="player-card__foot"><span>EXP = AC × 10 + VP × 50</span><span>SYNC / LOCAL</span></p>
+      </section>
     </div>
   </div>
 </header>
 
-<div class="wrap">
-  <div class="toolbar">
-    <input type="search" id="q" placeholder="搜索赛站 / 城市 / 年份…">
-    <select id="f-series"><option value="">全部赛制</option><option>CCPC</option><option>ICPC</option></select>
-    <select id="f-cat">
-      <option value="">全部类型</option>
-      <option value="regional">区域赛</option>
-      <option value="online">网络赛</option>
-      <option value="provincial">省赛</option>
-      <option value="invitational">邀请赛</option>
-      <option value="national">国赛</option>
-      <option value="collegiate">大学生赛</option>
-      <option value="cf-div">CF Div 场</option>
-      <option value="cf-edu">CF Educational</option>
-      <option value="cf-round">CF Round</option>
-      <option value="gym-other">CF 其它</option>
-    </select>
-    <select id="f-year"><option value="">全部年份</option></select>
-    <select id="f-status">
-      <option value="">全部状态</option>
-      <option value="none">未开始</option>
-      <option value="doing">进行中</option>
-      <option value="done">已 VP</option>
-      <option value="has">仓库有题解</option>
-    </select>
-    <select id="f-sort">
-      <option value="year">按年份</option>
-      <option value="unsolved">按未过题数</option>
-      <option value="progress">按完成度</option>
-    </select>
-    <button class="btn" id="b-expand">展开全部</button>
-    <button class="btn" id="b-collapse">收起全部</button>
-    <button class="btn" id="b-export">导出进度</button>
-    <button class="btn" id="b-import">导入进度</button>
-    <button class="btn" id="b-reset">重置</button>
-  </div>
-  <div class="hint">
-    点赛站标题行展开题目 · 点题目方块循环切换 <b>未做 → 已过 → 待复习</b> · 右键方块直接清空 · 勾选自动存在本机浏览器
-  </div>
-  <div class="list" id="list"></div>
+<main id="main-content">
+  <section class="telemetry shell" aria-labelledby="telemetry-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">SYSTEM READOUT / 01</p>
+        <h2 class="section-title" id="telemetry-title">TRAINING TELEMETRY</h2>
+      </div>
+      <p class="section-note"><i aria-hidden="true"></i>LIVE FROM LOCAL ARCHIVE</p>
+    </div>
 
-  <footer>
-    <div>数据来源：<a id="src" href="#" target="_blank" rel="noopener">XCPC-Solutions</a> · 生成于 <span id="gen">—</span></div>
-    <div>进度保存在本机浏览器 <code>localStorage</code>，换设备/换浏览器不同步。用「导出进度」备份成 JSON，「导入进度」可在别的设备恢复。</div>
-    <div>题目清单里 <b>虚线框</b> 的题号表示该赛站官方题数里、仓库尚未收录题解的题；实线框表示仓库里已有你的题解。</div>
-  </footer>
-</div>
+    <div class="hud-grid">
+      <article class="hud-card hud-card--purple">
+        <div class="hud-card__top">
+          <span class="hud-card__index">01</span>
+          <span class="hud-card__label">CONTESTS</span>
+          <svg class="hud-card__icon" aria-hidden="true" focusable="false"><use href="#icon-archive"></use></svg>
+        </div>
+        <div class="hud-card__value"><strong id="s-contest">0</strong><span>赛站</span></div>
+        <p class="hud-card__zh">赛站总数</p>
+        <span class="hud-card__corner" aria-hidden="true"></span>
+      </article>
 
-<div class="toast" id="toast"></div>
+      <article class="hud-card hud-card--green">
+        <div class="hud-card__top">
+          <span class="hud-card__index">02</span>
+          <span class="hud-card__label">CLEARED</span>
+          <svg class="hud-card__icon" aria-hidden="true" focusable="false"><use href="#icon-crown"></use></svg>
+        </div>
+        <div class="hud-card__value"><strong id="s-vp">0</strong><span>场</span></div>
+        <p class="hud-card__zh">已 VP</p>
+        <span class="hud-card__corner" aria-hidden="true"></span>
+      </article>
+
+      <article class="hud-card hud-card--yellow">
+        <div class="hud-card__top">
+          <span class="hud-card__index">03</span>
+          <span class="hud-card__label">ACTIVE</span>
+          <span class="hud-card__pulse" aria-hidden="true"></span>
+        </div>
+        <div class="hud-card__value"><strong id="s-doing">0</strong><span>场</span></div>
+        <p class="hud-card__zh">进行中的 VP</p>
+        <span class="hud-card__corner" aria-hidden="true"></span>
+      </article>
+
+      <article class="hud-card hud-card--cyan">
+        <div class="hud-card__top">
+          <span class="hud-card__index">04</span>
+          <span class="hud-card__label">PROGRESS</span>
+          <span class="hud-card__pct-badge">VP</span>
+        </div>
+        <div class="hud-card__value"><strong id="s-pct">0%</strong></div>
+        <p class="hud-card__zh">整场 VP 完成率</p>
+        <div class="pixel-bar pixel-bar--hud" id="s-bar-wrap" role="progressbar" aria-label="整场 VP 完成率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="s-bar"></i></div>
+        <span class="hud-card__corner" aria-hidden="true"></span>
+      </article>
+    </div>
+
+    <div class="problem-telemetry" aria-label="题目通过读数">
+      <div class="problem-telemetry__title">
+        <span class="problem-telemetry__code">AC</span>
+        <div>
+          <strong>PROBLEM CLEARANCE</strong>
+          <span>题目通过读数</span>
+        </div>
+      </div>
+      <dl class="problem-telemetry__stats">
+        <div>
+          <dt><span>PROBLEMS</span>题目</dt>
+          <dd id="s-prob">0</dd>
+        </div>
+        <div>
+          <dt><span>SOLVED</span>已过题</dt>
+          <dd id="s-solved">0</dd>
+        </div>
+        <div>
+          <dt><span>COMPLETION</span>完成率</dt>
+          <dd id="s-pct2">0%</dd>
+        </div>
+      </dl>
+      <div class="problem-telemetry__meter">
+        <div class="pixel-bar pixel-bar--large" id="s-bar2-wrap" role="progressbar" aria-label="题目通过完成率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="s-bar2"></i></div>
+        <p>自动预勾选口径：仓库题解 + CF 已 AC</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="workspace shell">
+    <section class="mission-control panel" aria-labelledby="mission-title">
+      <div class="mission-control__head">
+        <div>
+          <p class="eyebrow">FILTER MATRIX / 02</p>
+          <h2 class="section-title" id="mission-title">MISSION CONTROL</h2>
+        </div>
+        <span class="terminal-state"><i aria-hidden="true"></i>TERMINAL READY</span>
+      </div>
+
+      <div class="filters">
+        <label class="field field--search" for="q">
+          <span class="field__label">SEARCH <span>/ 搜索</span></span>
+          <span class="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true" focusable="false"><use href="#icon-search"></use></svg>
+            <input type="search" id="q" placeholder="赛站 / 城市 / 年份…" autocomplete="off" spellcheck="false">
+          </span>
+        </label>
+        <label class="field" for="f-series">
+          <span class="field__label">SERIES <span>/ 赛制</span></span>
+          <select id="f-series">
+            <option value="">全部赛制</option>
+            <option value="CCPC">CCPC</option>
+            <option value="ICPC">ICPC</option>
+          </select>
+        </label>
+        <label class="field" for="f-cat">
+          <span class="field__label">CATEGORY <span>/ 类型</span></span>
+          <select id="f-cat">
+            <option value="">全部类型</option>
+            <option value="regional">区域赛</option>
+            <option value="online">网络赛</option>
+            <option value="provincial">省赛</option>
+            <option value="invitational">邀请赛</option>
+            <option value="national">国赛</option>
+            <option value="collegiate">大学生赛</option>
+            <option value="cf-div">CF Div 场</option>
+            <option value="cf-edu">CF Educational</option>
+            <option value="cf-round">CF Round</option>
+            <option value="gym-other">CF 其它</option>
+          </select>
+        </label>
+        <label class="field" for="f-year">
+          <span class="field__label">YEAR <span>/ 年份</span></span>
+          <select id="f-year"><option value="">全部年份</option></select>
+        </label>
+        <label class="field" for="f-status">
+          <span class="field__label">STATUS <span>/ 状态</span></span>
+          <select id="f-status">
+            <option value="">全部状态</option>
+            <option value="none">未开始</option>
+            <option value="doing">进行中</option>
+            <option value="done">已 VP</option>
+            <option value="has">仓库有题解</option>
+          </select>
+        </label>
+        <label class="field" for="f-sort">
+          <span class="field__label">SORT <span>/ 排序</span></span>
+          <select id="f-sort">
+            <option value="year">按年份</option>
+            <option value="unsolved">按未过题数</option>
+            <option value="progress">按完成度</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="mission-control__foot">
+        <div class="mission-actions">
+          <button class="btn btn--ghost" id="b-expand" type="button">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-expand"></use></svg><span>展开全部</span>
+          </button>
+          <button class="btn btn--ghost" id="b-collapse" type="button">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-collapse"></use></svg><span>收起全部</span>
+          </button>
+          <span class="mission-actions__divider" aria-hidden="true"></span>
+          <button class="btn btn--cyan" id="b-export" type="button">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-download"></use></svg><span>导出进度</span>
+          </button>
+          <button class="btn btn--purple" id="b-import" type="button">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-upload"></use></svg><span>导入进度</span>
+          </button>
+          <button class="btn btn--danger" id="b-reset" type="button">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-reset"></use></svg><span>重置</span>
+          </button>
+        </div>
+        <div class="mission-result">
+          <span id="result-count" aria-live="polite" aria-atomic="true">SHOWING 0 / 0</span>
+          <button class="text-btn" id="clear-filters" type="button" hidden>清除筛选</button>
+        </div>
+      </div>
+
+      <p class="hint"><span class="hint__mark" aria-hidden="true">i</span>点赛站标题展开题目 · 点题目方块循环切换 <b>未做 → 已过 → 待复习</b> · 右键或按 Delete 清空 · 进度自动保存在本机</p>
+    </section>
+
+    <aside class="achievements panel" aria-labelledby="achievements-title">
+      <div class="achievements__head">
+        <div>
+          <p class="eyebrow">PLAYER LOG / 03</p>
+          <h2 class="section-title" id="achievements-title">ACHIEVEMENTS</h2>
+        </div>
+        <div class="achievements__tools">
+          <span class="achievements__count" id="achievement-count">0 / 4</span>
+          <button class="achievements__toggle" id="achievements-toggle" type="button" aria-expanded="true" aria-controls="achievements-body">收起成就</button>
+        </div>
+      </div>
+      <div class="achievements__body" id="achievements-body">
+        <p class="achievements__lead">只读取真实训练进度，不编造时间记录。</p>
+        <ul class="achievement-list" id="achievements-list">
+          <li class="achievement is-loading">LOADING PLAYER LOG…</li>
+        </ul>
+        <div class="achievement-note data-honesty">
+          <span class="achievement-note__label">DATA HONESTY</span>
+          <p><b>NIGHT OWL</b> 与 <b>CONSISTENCY</b> 未启用：旧存档缺少训练时间戳，无法推断你的训练日期。</p>
+        </div>
+        <div class="achievement-formula">
+          <span>EXP FORMULA</span>
+          <code>已过题 ×10 + 已 VP ×50</code>
+        </div>
+      </div>
+    </aside>
+
+    <section class="archive" id="archive" aria-labelledby="archive-title" tabindex="-1">
+      <div class="archive__head">
+        <div>
+          <p class="eyebrow">DATABASE / 160 RECORDS</p>
+          <h2 class="section-title" id="archive-title">CONTEST ARCHIVE</h2>
+          <p class="archive__lead">每一个未过的方块，都是下一次训练的任务坐标。</p>
+        </div>
+        <div class="archive__index">
+          <span>RECORD INDEX</span>
+          <strong id="archive-total">000</strong>
+        </div>
+      </div>
+
+      <div class="archive__legend" aria-label="题目方块图例">
+        <span><i class="legend-box legend-box--none" aria-hidden="true"></i>未做</span>
+        <span><i class="legend-box legend-box--solved" aria-hidden="true">✓</i>已过</span>
+        <span><i class="legend-box legend-box--review" aria-hidden="true">↻</i>待复习</span>
+        <span><i class="legend-box legend-box--unknown" aria-hidden="true"></i>仓库未收录</span>
+        <span><i class="legend-box legend-box--cf" aria-hidden="true">CF</i>CF 已 AC</span>
+      </div>
+
+      <div class="list" id="list"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer" id="site-footer">
+  <div class="shell">
+    <div class="footer-marquee" aria-hidden="true">
+      <span>NEON ARENA</span><i></i><span>TRAINING NEVER ENDS</span><i></i><span>NEON ARENA</span><i></i><span>TRAINING NEVER ENDS</span>
+    </div>
+    <div class="footer-grid">
+      <section>
+        <p class="footer-kicker">01 / DATA SOURCE</p>
+        <p>数据来源：<a id="src" href="#" target="_blank" rel="noopener">XCPC-Solutions</a></p>
+        <p>数据生成于 <span id="gen">—</span></p>
+      </section>
+      <section>
+        <p class="footer-kicker">02 / SAVE PROTOCOL</p>
+        <p>进度保存在本机浏览器 <code>localStorage</code>，换设备或换浏览器不同步。用「导出进度」备份成 JSON，「导入进度」可在别的设备恢复。</p>
+      </section>
+      <section>
+        <p class="footer-kicker">03 / LEGEND</p>
+        <p>题目清单里 <b>虚线框</b> 的题号表示该赛站官方题数里、仓库尚未收录题解的题；<b>实线框</b>表示仓库里已有你的题解。</p>
+      </section>
+    </div>
+    <div class="footer-bottom">
+      <span>NEON ARENA // XCPC TRAINING SYSTEM</span>
+      <span>PLAYER / QUCHEN · NODE / 001</span>
+      <a href="#top" class="back-to-top"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-up"></use></svg><span>TOP</span><span class="sr-only">回到页面顶部</span></a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="unlock-pop" id="achievement-toast" role="status" aria-live="assertive" aria-atomic="true" hidden></div>
+
+<noscript>
+  <div class="noscript">NEON ARENA 需要启用 JavaScript 才能读取本地训练存档。 / JavaScript is required for the training terminal.</div>
+</noscript>
 
 <script src="data.js"></script>
 <script src="cf-progress.js"></script>
 <script src="extra-contests.js"></script>
-<script>
-(function(){
-"use strict";
-
-var DATA = window.XCPC_DATA || {meta:{},contests:[]};
-// CF 上打过、但链接表没收的比赛（省级赛 / 邀请赛 / 网络赛），由 build_extra_contests.py 生成
-var EXTRA = (window.EXTRA_CONTESTS && window.EXTRA_CONTESTS.contests) || [];
-(function mergeExtra(){
-  var have = {};
-  DATA.contests.forEach(function(c){ have[c.id] = 1; });
-  EXTRA.forEach(function(e, i){
-    var id = "x" + (e.contestId || i);
-    if(have[id]) return;
-    var year = null;
-    var m = String(e.name || "").match(/(20\d{2})/);
-    if(m) year = parseInt(m[1], 10);
-    if(!year && e.firstSubmission) year = parseInt(String(e.firstSubmission).slice(0, 4), 10);
-    DATA.contests.push({
-      id: id,
-      year: year || 0,
-      // 用生成器判定好的类型，不再一律当成"区域赛"
-      category: e.category || (e.kind === "round" ? "cf-round" : "gym-other"),
-      categories: e.categories || [e.category || (e.kind === "round" ? "cf-round" : "gym-other")],
-      // 赛事体系按名字真实判定；CF 的 Round 既不是 ICPC 也不是 CCPC，就留空
-      series: e.series || (/CCPC/i.test(e.name) ? "CCPC" : (/ICPC/i.test(e.name) ? "ICPC" : null)),
-      nameCn: null,
-      nameEn: e.name || ("Codeforces " + e.contestId),
-      siteRaw: e.name || String(e.contestId),
-      section: "CF 上打过（链接表未收录）",
-      isSite: false,
-      cfId: e.contestId,
-      kind: e.kind,
-      totalProblems: null,
-      problemCount: e.problemCount || 0,
-      solvedCount: e.solvedCount || 0,
-      links: e.url ? [{label: e.kind === "gym" ? "CF Gym" : "CF", url: e.url, kind: e.kind === "gym" ? "CF Gym" : "其它"}] : [],
-      note: "",
-      solutionDir: null,
-      repoUrl: null,
-      hasEditorial: false,
-      problems: Object.keys(e.problems || {}).sort().map(function(idx){
-        var st = e.problems[idx];
-        return {id: idx, solved: false, cpp: [], md: [], note: null,
-                unknown: !st.ok, cfOk: !!st.ok, cfTries: st.tries || 0};
-      })
-    });
-  });
-})();
-var CONTESTS = DATA.contests || [];
-// CF 抓取结果（可选）：window.CF_PROGRESS = {contests:{"<contestId>":{...}}}
-var CF = (window.CF_PROGRESS && window.CF_PROGRESS.contests) ? window.CF_PROGRESS : null;
-var SKEY = "xcpc-vp-tracker-v2";
-var PKEY = {none:0, solved:1, review:2};      // 单题状态
-var STATE_NAME = {0:"none",1:"solved",2:"review"};
-
-/* ---------------- 状态 ---------------- */
-// vp[id]  : true，或 {on:true, src:"cf"|"me"}（带来源）
-// prob[k] : 0/1/2，或 {st:1, src:"repo"|"cf"|"me"}
-// seeded  : {"repo":[...], "cf":[...]} 各来源已种过的键，保证可重复种而不覆盖手动修改
-var S = { vp:{}, prob:{}, open:{}, seeded:{repo:[], cf:[]} };
-
-function load(){
-  try{
-    var raw = localStorage.getItem(SKEY);
-    if(!raw) return;
-    var o = JSON.parse(raw);
-    S.vp   = o.vp   || {};
-    S.prob = o.prob || {};
-    S.open = o.open || {};
-    if(Array.isArray(o.seeded)) S.seeded = {repo:o.seeded, cf:[]};
-    else S.seeded = {repo:(o.seeded&&o.seeded.repo)||[], cf:(o.seeded&&o.seeded.cf)||[]};
-  }catch(e){ console.warn("读取进度失败", e); }
-}
-function save(){
-  try{ localStorage.setItem(SKEY, JSON.stringify(S)); }
-  catch(e){ toast("保存失败：浏览器存储不可用"); }
-}
-
-/* ---------------- 状态读取（支持新旧两种存法） ---------------- */
-function probVal(k){
-  var v = S.prob[k];
-  if(v === undefined || v === null) return {st:0, src:null};
-  if(typeof v === "number") return {st:v, src:"me"};
-  return {st:v.st||0, src:v.src||"me"};
-}
-function vpVal(id){
-  var v = S.vp[id];
-  if(!v) return {on:false, src:null};
-  if(v === true) return {on:true, src:"me"};
-  return {on:!!v.on, src:v.src||"me"};
-}
-function probState(cid, pid){ return probVal(cid + "/" + pid).st; }
-function vpOn(id){ return vpVal(id).on; }
-
-/* 从 CF 链接里取 contestId —— 必须限定 codeforces.com，
-   否则会把 qoj.ac/contest/1252 这种当成 CF 的比赛号（踩过这个坑） */
-function cfIdOfLink(url){
-  var u = String(url || "");
-  if(u.indexOf("codeforces.com") === -1) return null;
-  var m = u.match(/(?:gym|contest)\/(\d+)/);
-  return m ? m[1] : null;
-}
-/* 把 CF 抓到的比赛和页面的赛站对应起来 */
-function cfForContest(c){
-  if(!CF) return null;
-  var cands = [];
-  (c.links || []).forEach(function(l){
-    var id = cfIdOfLink(l.url);
-    if(id && CF.contests[id]) cands.push(CF.contests[id]);
-  });
-  if(!cands.length && c.cfId && CF.contests[String(c.cfId)]) cands.push(CF.contests[String(c.cfId)]);
-  if(!cands.length) return null;
-  // 一张卡片可能挂多场 CF 比赛；优先用"确定 VP"的那场，其次正式参赛，最后才补题
-  var rank = {vp:0, contest:1, practice:2, other:3};
-  cands.sort(function(a, b){ return (rank[a.status]||9) - (rank[b.status]||9); });
-  return cands[0];
-}
-
-/* 预勾选：仓库里有题解 → 已过；CF 上 AC 过 → 已过；CF 判定 VP → 整场已 VP */
-function seed(){
-  var changed = false;
-  function put(k, st, src, bucket){
-    if(S.seeded[bucket].indexOf(k) !== -1) return;   // 这一来源种过了
-    S.seeded[bucket].push(k);
-    changed = true;
-    var cur = probVal(k);
-    // 用户手动改过的（src=me）不覆盖；两个来源都指向"已过"时取最高
-    if(cur.src === "me") return;
-    if(st === 1 && cur.st !== 1) S.prob[k] = {st:1, src:src};
-  }
-
-  CONTESTS.forEach(function(c){
-    c.problems.forEach(function(p){
-      var k = c.id + "/" + p.id;
-      if(p.solved) put(k, 1, "repo", "repo");
-    });
-
-    var cf = cfForContest(c);
-    if(!cf) return;
-    Object.keys(cf.problems || {}).forEach(function(idx){
-      if(!cf.problems[idx].ok) return;
-      var k = c.id + "/" + idx;
-      put(k, 1, "cf", "cf");
-    });
-    if(cf.status === "vp"){
-      var v = vpVal(c.id);
-      if(!v.on){
-        // 已有标记且来自用户时不覆盖
-        S.vp[c.id] = {on:true, src:"cf"};
-        changed = true;
-      }
-    }
-  });
-  if(changed) save();
-}
-
-function toggleVp(id){
-  var v = vpVal(id);
-  S.vp[id] = v.on ? {on:false, src:"me"} : {on:true, src:"me"};
-  save();
-}
-function cycleProb(cid, pid){
-  var k = cid + "/" + pid;
-  var cur = probVal(k).st;
-  S.prob[k] = {st:(cur + 1) % 3, src:"me"};
-  save();
-}
-function clearProb(cid, pid){
-  S.prob[cid + "/" + pid] = {st:0, src:"me"}; save();
-}
-
-/* ---------------- 统计 ---------------- */
-function contestStats(c){
-  var total = c.problems.length || (c.totalProblems || 0);
-  var solved = 0, review = 0;
-  c.problems.forEach(function(p){
-    var st = probState(c.id, p.id);
-    if(st === 1) solved++;
-    else if(st === 2) review++;
-  });
-  var pct = total ? Math.round(solved * 100 / total) : 0;
-  var vpv = vpVal(c.id);
-  var vp = vpv.on;
-  // 勾了整场 = 已 VP；没勾但动过题 = 进行中
-  var touched = solved > 0 || review > 0;
-  return {total:total, solved:solved, review:review, pct:pct, vp:vp, vpSrc:vpv.src,
-          touched:touched, status: vp ? "done" : (touched ? "doing" : "none")};
-}
-function allStats(){
-  var o = {contest:0, vp:0, doing:0, prob:0, solved:0, review:0, has:0};
-  CONTESTS.forEach(function(c){
-    var s = contestStats(c);
-    o.contest++;
-    if(s.status === "done") o.vp++;
-    else if(s.status === "doing") o.doing++;
-    if(c.solutionDir) o.has++;
-    o.prob += s.total;
-    o.solved += s.solved;
-    o.review += s.review;
-  });
-  return o;
-}
-
-/* ---------------- 渲染 ---------------- */
-function esc(s){
-  return String(s === null || s === undefined ? "" : s)
-    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
-    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
-}
-function displayName(c){
-  var cn = c.nameCn || "";
-  var en = c.nameEn || "";
-  var base = cn || en;
-  if(!base) return c.siteRaw || "（未命名）";
-  // 链接表原文带「站」字的才是地名（威海站 / Weihai Site），补"站"；
-  // 不带的是整场比赛的名字（第八届 CCPC 网络预选赛），原样显示
-  var dn = (c.isSite === false) ? base : base + " 站";
-  var sn = subName(c);
-  return esc(dn) + (sn ? '<span class="en"> ' + esc(sn) + '</span>' : "");
-}
-function subName(c){
-  var cn = c.nameCn || "", en = c.nameEn || "";
-  if(!en) return "";
-  // 没有中文名时主标题已经用了英文名，副标题再显示一遍就是重复
-  if(!cn) return "";
-  return en;
-}
-/* 比赛类型的中文标签 —— CF 的 Div 场不是区域赛，别贴错 */
-var CAT_LABEL = {
-  regional: "区域赛",
-  online: "网络赛",
-  provincial: "省赛",
-  invitational: "邀请赛",
-  national: "国赛",
-  collegiate: "大学生赛",
-  "cf-div": "CF Div 场",
-  "cf-edu": "CF Educational",
-  "cf-round": "CF Round",
-  "gym-other": "CF 其它"
-};
-function catLabel(c){ return CAT_LABEL[c.category] || c.category || "比赛"; }
-/* 一场比赛可能同时是省赛+邀请赛，把所有适用标签都拿出来 */
-function catLabels(c){
-  var list = (c.categories && c.categories.length) ? c.categories : [c.category || "gym-other"];
-  return list.map(function(k){ return {key:k, label:CAT_LABEL[k] || k}; });
-}
-/* 类型标签的 HTML（复用时保留颜色区分） */
-function catTagsHtml(c){
-  return catLabels(c).map(function(x){
-    return '<span class="tag cat ' + esc(x.key) + '">' + esc(x.label) + '</span>';
-  }).join("");
-}
-/* 筛选时按"任一标签命中"算 */
-function matchesCat(c, want){
-  if(!want) return true;
-  if(c.category === want) return true;
-  return !!(c.categories && c.categories.indexOf(want) !== -1);
-}
-/* 从名字里抠出 Div 级别，做成小标记 */
-function divTag(c){
-  var m = String(c.nameEn || "").match(/Div\.?\s*(\d)/);
-  return m ? ('Div. ' + m[1]) : null;
-}
-
-var el = {
-  list: document.getElementById("list"),
-  q: document.getElementById("q"),
-  series: document.getElementById("f-series"),
-  cat: document.getElementById("f-cat"),
-  year: document.getElementById("f-year"),
-  status: document.getElementById("f-status"),
-  sort: document.getElementById("f-sort")
-};
-var expandedFilter = null;
-
-function years(){
-  var set = {};
-  CONTESTS.forEach(function(c){ set[c.year] = 1; });
-  return Object.keys(set).sort();
-}
-function applyFilters(){
-  var q = el.q.value.trim().toLowerCase();
-  var series = el.series.value, cat = el.cat.value, year = el.year.value, status = el.status.value;
-  var out = CONTESTS.filter(function(c){
-    if(series && c.series !== series) return false;
-    if(!matchesCat(c, cat)) return false;
-    if(year && String(c.year) !== year) return false;
-    if(q){
-      var hay = [c.nameCn, c.nameEn, c.siteRaw, c.section, c.year, c.series].join(" ").toLowerCase();
-      if(hay.indexOf(q) === -1) return false;
-    }
-    if(status){
-      var s = contestStats(c);
-      if(status === "has"){ if(!c.solutionDir) return false; }
-      else if(s.status !== status) return false;
-    }
-    return true;
-  });
-  var sortBy = el.sort.value;
-  out.sort(function(a, b){
-    if(sortBy === "unsolved"){
-      var d = (contestStats(a).total - contestStats(a).solved) - (contestStats(b).total - contestStats(b).solved);
-      if(d) return -d;
-    }else if(sortBy === "progress"){
-      var d2 = contestStats(b).pct - contestStats(a).pct;
-      if(d2) return d2;
-    }
-    if(a.year !== b.year) return a.year - b.year;
-    // 排序：CCPC → ICPC → 无赛事归属（CF 的场次排最后）
-    var rank = {"CCPC":0, "ICPC":1};
-    var ra = rank[a.series] === undefined ? 2 : rank[a.series];
-    var rb = rank[b.series] === undefined ? 2 : rank[b.series];
-    if(ra !== rb) return ra - rb;
-    return (a.nameEn || a.nameCn || "").localeCompare(b.nameEn || b.nameCn || "");
-  });
-  return out;
-}
-
-function render(){
-  var rows = applyFilters();
-  var html = [];
-  rows.forEach(function(c){
-    var s = contestStats(c);
-    var open = S.open[c.id] === true;
-    var cls = "card" + (open ? " open" : "") + (s.status === "done" ? " done" : "");
-
-    var linkHtml = (c.links || []).map(function(l){
-      var k = l.kind === "QOJ" ? "qoj" : (l.kind === "CF Gym" ? "cf" : (l.kind === "VJudge" ? "vj" : ""));
-      return '<a class="' + k + '" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label || l.kind) + '</a>';
-    }).join("");
-    if(c.repoUrl) linkHtml += '<a href="' + esc(c.repoUrl) + '" target="_blank" rel="noopener">仓库题解</a>';
-    if(c.hasEditorial && c.solutionDir)
-      linkHtml += '<a href="https://github.com/Wat-sons/XCPC-Solutions/blob/main/' + esc(c.solutionDir) + '/editorial.md" target="_blank" rel="noopener">外链题解</a>';
-
-    var tags = (c.series
-        ? '<span class="tag ' + (c.series === "CCPC" ? "ccpc" : "icpc") + '">' + c.series + '</span>'
-        : '')
-      + catTagsHtml(c)
-      + '<span class="tag">' + c.year + '</span>';
-    var dv = divTag(c);
-    if(dv) tags += '<span class="tag div">' + esc(dv) + '</span>';
-    if(c.solutionDir) tags += '<span class="tag has">有题解</span>';
-
-    var probs = c.problems.map(function(p){
-      var pv = probVal(c.id + "/" + p.id);
-      var st = pv.st;
-      var cls2 = "p state-" + STATE_NAME[st] + (p.unknown && st === 0 ? " unknown" : "");
-      if(pv.src === "cf") cls2 += " from-cf";
-      var sub = "";
-      if(p.solved){
-        var items = "";
-        p.cpp.forEach(function(fn, i){
-          items += '<a href="https://github.com/Wat-sons/XCPC-Solutions/blob/main/' + esc(c.solutionDir) + '/' + esc(p.id) + '/' + esc(fn) + '" target="_blank" rel="noopener" title="' + esc(fn) + '">' + (i === 0 ? "C++" : "C++" + (i + 1)) + '</a>';
-        });
-        if(p.md.length)
-          items += '<a href="https://github.com/Wat-sons/XCPC-Solutions/blob/main/' + esc(c.solutionDir) + '/' + esc(p.id) + '/' + esc(p.md[0]) + '" target="_blank" rel="noopener" title="' + esc(p.md[0]) + '">题解</a>';
-        if(items) sub = '<span class="src">' + items + '</span>';
-      }
-      var title = "题 " + p.id;
-      if(p.unknown) title += "（仓库未收录，题号据官方题数补齐）";
-      else if(p.solved) title += " · 仓库已有题解";
-      if(pv.src === "cf") title += " · CF 上已 AC（自动勾选）";
-      else if(pv.src === "me") title += " · 你手动标记的";
-      return '<div class="pi">'
-        + '<div class="' + cls2 + '" data-c="' + c.id + '" data-p="' + esc(p.id) + '" title="' + esc(title) + '">'
-        +   '<span class="mk">' + (st === 1 ? "✓" : st === 2 ? "↻" : "") + '</span>'
-        +   '<span>' + esc(p.id) + '</span>'
-        +   ((pv.src === "cf" && st === 1) ? '<span class="cfdot" title="CF 上已 AC">CF</span>' : '')
-        + '</div>'
-        + (sub ? '<span class="src">' + sub + '</span>' : '')
-        + '</div>';
-    }).join("");
-
-    var noteHtml = "";
-    if(c.note) noteHtml += '<div class="note">📝 ' + esc(c.note) + '</div>';
-    var cf = cfForContest(c);
-    if(cf){
-      var cfBits = [];
-      if(cf.status === "vp") cfBits.push("CF 判定 <b>确定 VP</b>（有 VIRTUAL 标记）");
-      else if(cf.status === "contest") cfBits.push("CF 判定 <b>正式参赛</b>（比赛窗口内提交）");
-      else if(cf.status === "practice") cfBits.push("CF 只有赛后补题记录（不算 VP）");
-      cfBits.push("AC " + cf.solvedCount + " 题");
-      if(cf.handles && cf.handles.length) cfBits.push("账号 " + cf.handles.join(" / "));
-      if(cf.firstSubmission) cfBits.push("首次提交 " + cf.firstSubmission);
-      noteHtml += '<div class="note cfnote">🎯 CF 同步：' + cfBits.join(" · ") + '</div>';
-    } else if(CF && c.solutionDir === null && !c.cfId){
-      noteHtml += '<div class="note">CF 上没有这场比赛的提交记录。</div>';
-    }
-    if(!c.solutionDir) noteHtml += '<div class="note">仓库里还没有这个赛站的题解，先打 VP，补完题解再传上去。</div>';
-
-    var meta = [];
-    if(c.totalProblems) meta.push("官方 " + c.totalProblems + " 题");
-    meta.push("已过 " + s.solved);
-    if(s.review) meta.push("待复习 " + s.review);
-    if(!c.totalProblems) meta.push("题数 " + s.total);
-
-    html.push(
-      '<div class="' + cls + '" data-id="' + c.id + '">'
-      + '<div class="hd" data-act="toggle">'
-      +   '<span class="caret">▶</span>'
-      +   '<span class="title">' + displayName(c) + '</span>'
-      +   tags
-      +   (cf && cf.status === "vp" ? '<span class="tag cfvp">CF 已 VP</span>' : '')
-      +   '<span class="links">' + linkHtml + '</span>'
-      +   '<span class="mini-bar"><i style="width:' + s.pct + '%"></i></span>'
-      +   '<span class="count">' + s.solved + '/' + s.total + ' · ' + s.pct + '%</span>'
-      +   '<button class="vp' + (s.vp ? " on" : "") + '" data-act="vp" title="'
-      +     (s.vpSrc === "cf" ? "由 CF 的 VIRTUAL 标记自动判定；点一下可改为手动状态" : "标记整场 VP 已完成")
-      +     '"><span class="box">✓</span>已 VP' + (s.vpSrc === "cf" ? "·CF" : "") + '</button>'
-      + '</div>'
-      + '<div class="body">'
-      +   '<div class="sec-label">' + esc(meta.join(" · ")) + ' —— 点击方块标记「已过 / 待复习」</div>'
-      +   '<div class="plist">' + (probs || '<div class="empty">暂无题目数据</div>') + '</div>'
-      +   noteHtml
-      + '</div>'
-      + '</div>'
-    );
-  });
-  el.list.innerHTML = html.join("") || '<div class="empty">没有符合条件的赛站。</div>';
-  updateHeader();
-}
-
-function updateHeader(){
-  var o = allStats();
-  var pctC = o.contest ? Math.round(o.vp * 100 / o.contest) : 0;
-  var pctP = o.prob ? Math.round(o.solved * 100 / o.prob) : 0;
-  document.getElementById("s-contest").textContent = o.contest;
-  document.getElementById("s-vp").textContent = o.vp;
-  document.getElementById("s-doing").textContent = o.doing;
-  document.getElementById("s-prob").textContent = o.prob;
-  document.getElementById("s-solved").textContent = o.solved;
-  document.getElementById("s-bar").style.width = pctC + "%";
-  document.getElementById("s-bar2").style.width = pctP + "%";
-  document.getElementById("s-pct").textContent = pctC + "%";
-  document.getElementById("s-pct2").textContent = pctP + "%";
-  document.title = "XCPC VP 打卡台 · 已 VP " + o.vp + "/" + o.contest;
-}
-
-/* ---------------- 交互 ---------------- */
-el.list.addEventListener("click", function(ev){
-  var chip = ev.target.closest(".p");
-  if(chip){
-    // 题解链接现在是方块的兄弟节点，不在方块里，点到链接不会走到这里
-    var cid = chip.dataset.c, pid = chip.dataset.p;
-    cycleProb(cid, pid);
-    var st = probState(cid, pid);
-    // 保留 unknown（虚线）这个附加类
-    chip.className = "p state-" + STATE_NAME[st] + (chip.classList.contains("unknown") ? " unknown" : "");
-    chip.querySelector(".mk").textContent = st === 1 ? "✓" : st === 2 ? "↻" : "";
-    updateHeader();
-    var card = chip.closest(".card");
-    refreshCardStats(card);
-    return;
-  }
-  var vp = ev.target.closest('[data-act="vp"]');
-  if(vp){
-    var id = vp.closest(".card").dataset.id;
-    toggleVp(id);
-    render();
-    return;
-  }
-  var hd = ev.target.closest('[data-act="toggle"]');
-  if(hd){
-    if(ev.target.closest("a")) return;
-    var card2 = hd.closest(".card");
-    var cid2 = card2.dataset.id;
-    S.open[cid2] = !(S.open[cid2] === true);
-    card2.classList.toggle("open", S.open[cid2]);
-    save();
-  }
-});
-el.list.addEventListener("contextmenu", function(ev){
-  var chip = ev.target.closest(".p");
-  if(!chip) return;
-  ev.preventDefault();
-  clearProb(chip.dataset.c, chip.dataset.p);
-  chip.className = "p" + (chip.classList.contains("unknown") ? " unknown" : "");
-  chip.querySelector(".mk").textContent = "";
-  updateHeader();
-  refreshCardStats(chip.closest(".card"));
-});
-
-function refreshCardStats(card){
-  var id = card.dataset.id;
-  var c = CONTESTS.filter(function(x){ return x.id === id; })[0];
-  if(!c) return;
-  var s = contestStats(c);
-  card.querySelector(".mini-bar > i").style.width = s.pct + "%";
-  card.querySelector(".count").textContent = s.solved + "/" + s.total + " · " + s.pct + "%";
-  var vp = card.querySelector(".vp");
-  vp.classList.toggle("on", s.vp);
-  card.classList.toggle("done", s.status === "done");
-}
-
-[el.q, el.series, el.cat, el.year, el.status, el.sort].forEach(function(x){
-  x.addEventListener("input", render);
-  x.addEventListener("change", render);
-});
-
-document.getElementById("b-expand").addEventListener("click", function(){
-  applyFilters().forEach(function(c){ S.open[c.id] = true; });
-  save(); render();
-});
-document.getElementById("b-collapse").addEventListener("click", function(){
-  S.open = {}; save(); render();
-});
-document.getElementById("b-reset").addEventListener("click", function(){
-  if(!confirm("清空所有 VP 标记和单题进度？此操作不可撤销。\n（建议先「导出进度」备份）")) return;
-  S = {vp:{}, prob:{}, open:{}, seeded:[]};
-  save(); render(); toast("已重置");
-});
-
-function download(name, text){
-  var b = new Blob([text], {type:"application/json;charset=utf-8"});
-  var a = document.createElement("a");
-  a.href = URL.createObjectURL(b);
-  a.download = name;
-  document.body.appendChild(a); a.click();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 0);
-}
-document.getElementById("b-export").addEventListener("click", function(){
-  var d = new Date();
-  var pad = function(n){ return (n < 10 ? "0" : "") + n; };
-  var stamp = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes());
-  download("xcpc-vp-progress-" + stamp + ".json", JSON.stringify({
-    app:"xcpc-vp-tracker", version:1,
-    exportedAt: d.toISOString(),
-    vp: S.vp, prob: S.prob, seeded: S.seeded
-  }, null, 1));
-  toast("已导出进度文件");
-});
-document.getElementById("b-import").addEventListener("click", function(){
-  var inp = document.createElement("input");
-  inp.type = "file"; inp.accept = ".json,application/json";
-  inp.addEventListener("change", function(){
-    var f = inp.files && inp.files[0];
-    if(!f) return;
-    var fr = new FileReader();
-    fr.onload = function(){
-      try{
-        var o = JSON.parse(fr.result);
-        if(!o || typeof o !== "object" || (!o.vp && !o.prob)) throw new Error("格式不对");
-        if(!confirm("导入会覆盖当前进度，继续？")) return;
-        S.vp = o.vp || {};
-        S.prob = o.prob || {};
-        S.seeded = o.seeded || [];
-        save(); render(); toast("已导入进度");
-      }catch(e){ alert("导入失败：" + e.message); }
-    };
-    fr.readAsText(f);
-  });
-  inp.click();
-});
-
-/* ---------------- 启动 ---------------- */
-var ty = document.getElementById("f-year");
-years().forEach(function(y){
-  var o = document.createElement("option");
-  o.value = y; o.textContent = y + " 年";
-  ty.appendChild(o);
-});
-document.getElementById("src").href = DATA.meta.source || "#";
-document.getElementById("gen").textContent = DATA.meta.generatedAt || "—";
-
-var toastTimer = null;
-function toast(msg){
-  var t = document.getElementById("toast");
-  t.textContent = msg; t.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1800);
-}
-
-load();
-seed();
-// 默认展开「仓库已有题解」的赛站，方便直接接着打
-if(Object.keys(S.open).length === 0){
-  CONTESTS.forEach(function(c){ if(c.solutionDir) S.open[c.id] = true; });
-}
-render();
-})();
-</script>
+<script src="assets/neon-arena.js"></script>
 </body>
 </html>
