@@ -37,7 +37,7 @@ try {
   await page.screenshot({ path: fileURLToPath(new URL('neon-arena-desktop.png', OUT)) });
 
   await page.locator('.card[data-id="c066"] .title-toggle').click();
-  await page.locator('.archive__head').evaluate((node) => node.scrollIntoView({ block: 'start' }));
+  await page.locator('.archive-head').evaluate((node) => node.scrollIntoView({ block: 'start' }));
   await page.waitForTimeout(500);
   await page.screenshot({ path: fileURLToPath(new URL('neon-arena-archive.png', OUT)) });
   await desktop.close();
@@ -54,7 +54,7 @@ try {
   await mobilePage.waitForTimeout(500);
   await mobilePage.screenshot({ path: fileURLToPath(new URL('neon-arena-mobile.png', OUT)) });
   await mobilePage.locator('.card[data-id="c066"] .title-toggle').click();
-  await mobilePage.locator('.archive__head').evaluate((node) => node.scrollIntoView({ block: 'start' }));
+  await mobilePage.locator('.archive-head').evaluate((node) => node.scrollIntoView({ block: 'start' }));
   await mobilePage.waitForTimeout(500);
   await mobilePage.screenshot({ path: fileURLToPath(new URL('neon-arena-mobile-archive.png', OUT)) });
   await mobile.close();

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#10111b">
-<meta name="description" content="NEON ARENA — XCPC 虚拟竞赛训练终端。把每一场 VP 打卡，练成下一次正式赛的底气。">
+<meta name="description" content="NEON ARENA — 像素城市里的 XCPC 虚拟竞赛训练终端。把下一场 VP，变成下一次正式赛的底气。">
 <title>NEON ARENA · XCPC 训练终端</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preload" href="assets/fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,20 +14,19 @@
 </head>
 <body>
 
-<a class="skip-link" href="#archive">跳到赛站档案</a>
+<a class="skip-link" href="#archive">跳到任务档案</a>
 
 <div class="boot" id="boot" aria-hidden="true">
-  <div class="boot__panel">
+  <div class="boot__inner">
     <div class="boot__brand">NEON ARENA</div>
-    <p class="boot__line">INITIALIZING TRAINING TERMINAL<span class="boot__ellipsis">...</span></p>
     <div class="boot__bar"><i></i></div>
-    <p class="boot__meta">PLAYER_001 <span>//</span> LOCAL STORAGE LINK <span>//</span> OK</p>
+    <p class="boot__meta">BOOTING CITY GRID <span>//</span> PLAYER 001 <span>//</span> OK</p>
   </div>
 </div>
 
 <div class="crt-overlay" aria-hidden="true"></div>
 
-<!-- Inline icon sprite. Every icon is drawn on a 24px grid to stay crisp at UI sizes. -->
+<!-- Original 24px-grid icon set. UI intent is encoded in shapes, not just color. -->
 <svg class="svg-sprite" aria-hidden="true" focusable="false">
   <symbol id="icon-logo" viewBox="0 0 24 24">
     <path d="M2 2h8v2h2v4h2v4h-2v4h-2v4H2v-3h6v-3H5v-3H2v-3h6V5H2z" fill="currentColor"/>
@@ -73,6 +72,9 @@
   <symbol id="icon-archive" viewBox="0 0 24 24">
     <path d="M3 3h18v6H3zm3 9h12v2h3v7H3v-7h3zm3 3v3h6v-3z" fill="currentColor"/>
   </symbol>
+  <symbol id="icon-flag" viewBox="0 0 24 24">
+    <path d="M4 2h3v20H4zm4 1h11v3h2v5h-2v3H8zm4 3v5h6V6z" fill="currentColor"/>
+  </symbol>
   <symbol id="icon-arrow-up" viewBox="0 0 24 24">
     <path d="M10 3h4v2h2v2h2v4h-4V9h-1V7h-2v14h-4V7H5v2H3V7h2V5h2V3z" fill="currentColor"/>
   </symbol>
@@ -88,183 +90,137 @@
       </span>
     </a>
     <div class="sys-line">
-      <span class="sys-status"><i aria-hidden="true"></i>SYSTEM ONLINE</span>
-      <span class="sys-divider" aria-hidden="true">//</span>
+      <span class="sys-status"><i aria-hidden="true"></i>ONLINE</span>
       <time id="sys-date" datetime="">----.--.--</time>
-      <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" aria-label="提示音默认静音，点击开启" title="提示音默认静音">
+      <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" aria-label="SOUND OFF，提示音默认静音，点击开启" title="提示音默认静音">
         <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-sound-off"></use></svg>
         <span id="sound-label">SOUND OFF</span>
       </button>
     </div>
   </div>
 
-  <div class="shell hero">
-    <div class="cityscape" aria-hidden="true">
-      <img src="assets/neon-city.svg" alt="" width="1440" height="280">
+  <div class="hero" aria-labelledby="hero-title">
+    <div class="hero__scene" aria-hidden="true">
+      <img class="hero__city" src="assets/neon-city.svg" alt="" width="1440" height="460">
+      <div class="hero__shade"></div>
+      <img class="hero__operator" src="assets/pixel-operator.svg" alt="" width="64" height="48">
     </div>
-    <div class="hero__inner">
+    <div class="hero__inner shell">
       <div class="hero__copy">
-        <p class="eyebrow"><span class="eyebrow__tick" aria-hidden="true"></span>TRAINING TERMINAL / NODE 001</p>
-        <h1 class="hero__title" data-text="NEON ARENA">NEON ARENA</h1>
-        <p class="hero__subtitle">XCPC <span aria-hidden="true">//</span> COMPETITIVE TRAINING SYSTEM</p>
-        <p class="hero__lead">把每一场虚拟赛，练成下一次正式赛的底气。</p>
-        <div class="hero__chips" aria-label="终端特性">
-          <span class="hero-chip">LOCAL-FIRST</span>
-          <span class="hero-chip">NO LOGIN</span>
-          <span class="hero-chip hero-chip--live"><i aria-hidden="true"></i>ARCHIVE LINKED</span>
-        </div>
+        <p class="hero__welcome"><span class="welcome-dot" aria-hidden="true"></span>WELCOME BACK, PLAYER</p>
+        <h1 class="hero__title" id="hero-title">
+          <span>THE NEXT</span>
+          <span class="hero__title-accent">CHALLENGE</span>
+          <span>AWAITS.</span>
+        </h1>
+        <p class="hero__lead">虚拟赛场没有终点。把下一场 VP，变成下一次正式赛的底气。</p>
+        <a class="hero__enter" id="hero-enter" href="#archive"><span>进入任务档案</span><span class="hero__enter-arrow" aria-hidden="true">↓</span></a>
       </div>
-
-      <section class="player-card" aria-labelledby="player-name">
-        <div class="player-card__top">
-          <span>PLAYER PROFILE</span>
-          <span class="player-card__number">/ 001</span>
-        </div>
-        <div class="player-card__body">
-          <div class="player-avatar">
-            <img src="assets/pixel-operator.svg" alt="" width="148" height="148">
-          </div>
-          <div class="player-info">
-            <div class="player-handle">
-              <h2 id="player-name">QUCHEN_</h2>
-              <span class="player-tag">TYUT</span>
-            </div>
-            <p class="player-role">COMPETITIVE PROGRAMMING ENTHUSIAST</p>
-            <div class="player-rankline">
-              <span id="player-level">LV. 01</span>
-              <span class="rank-dot" aria-hidden="true">·</span>
-              <span id="player-rank">ROOKIE</span>
-              <span id="exp-text">0% EXP</span>
-            </div>
-            <div class="exp-track" id="exp-bar" role="progressbar" aria-label="当前等级经验进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-              <i id="exp-fill"></i>
-            </div>
-            <div class="exp-meta">
-              <span id="exp-current">0 XP</span>
-              <span>NEXT LV <b id="exp-next">--</b></span>
-            </div>
-          </div>
-        </div>
-        <p class="player-card__foot"><span>EXP = AC × 10 + VP × 50</span><span>SYNC / LOCAL</span></p>
-      </section>
     </div>
   </div>
 </header>
 
 <main id="main-content">
-  <section class="telemetry shell" aria-labelledby="telemetry-title">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">SYSTEM READOUT / 01</p>
-        <h2 class="section-title" id="telemetry-title">TRAINING TELEMETRY</h2>
+  <section class="arena-hud shell" aria-label="训练总览">
+    <div class="hud-player">
+      <div class="hud-player__identity">
+        <span class="hud-kicker">PLAYER / 001</span>
+        <h2 id="player-name">QUCHEN_</h2>
       </div>
-      <p class="section-note"><i aria-hidden="true"></i>LIVE FROM LOCAL ARCHIVE</p>
+      <div class="hud-player__rankline">
+        <span id="player-level">LV. 01</span>
+        <span id="player-rank">ROOKIE</span>
+        <span id="exp-text">0% EXP</span>
+      </div>
+      <div class="exp-track" id="exp-bar" role="progressbar" aria-label="当前等级经验进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <i id="exp-fill"></i>
+      </div>
+      <div class="exp-meta">
+        <span id="exp-current">0 XP</span>
+        <span>NEXT <b id="exp-next">--</b></span>
+      </div>
+      <p class="xp-rule">EXP = 已过题 × 10 + 已 VP × 50 <span>升级阈值 250 × L × (L − 1)</span></p>
     </div>
 
-    <div class="hud-grid">
-      <article class="hud-card hud-card--purple">
-        <div class="hud-card__top">
-          <span class="hud-card__index">01</span>
-          <span class="hud-card__label">CONTESTS</span>
-          <svg class="hud-card__icon" aria-hidden="true" focusable="false"><use href="#icon-archive"></use></svg>
-        </div>
-        <div class="hud-card__value"><strong id="s-contest">0</strong><span>赛站</span></div>
-        <p class="hud-card__zh">赛站总数</p>
-        <span class="hud-card__corner" aria-hidden="true"></span>
-      </article>
-
-      <article class="hud-card hud-card--green">
-        <div class="hud-card__top">
-          <span class="hud-card__index">02</span>
-          <span class="hud-card__label">CLEARED</span>
-          <svg class="hud-card__icon" aria-hidden="true" focusable="false"><use href="#icon-crown"></use></svg>
-        </div>
-        <div class="hud-card__value"><strong id="s-vp">0</strong><span>场</span></div>
-        <p class="hud-card__zh">已 VP</p>
-        <span class="hud-card__corner" aria-hidden="true"></span>
-      </article>
-
-      <article class="hud-card hud-card--yellow">
-        <div class="hud-card__top">
-          <span class="hud-card__index">03</span>
-          <span class="hud-card__label">ACTIVE</span>
-          <span class="hud-card__pulse" aria-hidden="true"></span>
-        </div>
-        <div class="hud-card__value"><strong id="s-doing">0</strong><span>场</span></div>
-        <p class="hud-card__zh">进行中的 VP</p>
-        <span class="hud-card__corner" aria-hidden="true"></span>
-      </article>
-
-      <article class="hud-card hud-card--cyan">
-        <div class="hud-card__top">
-          <span class="hud-card__index">04</span>
-          <span class="hud-card__label">PROGRESS</span>
-          <span class="hud-card__pct-badge">VP</span>
-        </div>
-        <div class="hud-card__value"><strong id="s-pct">0%</strong></div>
-        <p class="hud-card__zh">整场 VP 完成率</p>
-        <div class="pixel-bar pixel-bar--hud" id="s-bar-wrap" role="progressbar" aria-label="整场 VP 完成率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="s-bar"></i></div>
-        <span class="hud-card__corner" aria-hidden="true"></span>
-      </article>
+    <div class="hud-metrics">
+      <div class="hud-metric hud-metric--purple">
+        <span class="hud-metric__label">赛站</span>
+        <strong id="s-contest">0</strong>
+        <small>CONTESTS</small>
+      </div>
+      <div class="hud-metric hud-metric--green">
+        <span class="hud-metric__label">已 VP</span>
+        <strong id="s-vp">0</strong>
+        <small>CLEARED</small>
+      </div>
+      <div class="hud-metric hud-metric--yellow">
+        <span class="hud-metric__label">进行中</span>
+        <strong id="s-doing">0</strong>
+        <small>ACTIVE</small>
+      </div>
+      <div class="hud-metric hud-metric--cyan hud-metric--rate">
+        <span class="hud-metric__label">VP 完成率</span>
+        <strong id="s-pct">0%</strong>
+        <small>RATE</small>
+        <div class="pixel-bar" id="s-bar-wrap" role="progressbar" aria-label="整场 VP 完成率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="s-bar"></i></div>
+      </div>
     </div>
 
-    <div class="problem-telemetry" aria-label="题目通过读数">
-      <div class="problem-telemetry__title">
-        <span class="problem-telemetry__code">AC</span>
-        <div>
-          <strong>PROBLEM CLEARANCE</strong>
-          <span>题目通过读数</span>
-        </div>
-      </div>
-      <dl class="problem-telemetry__stats">
-        <div>
-          <dt><span>PROBLEMS</span>题目</dt>
-          <dd id="s-prob">0</dd>
-        </div>
-        <div>
-          <dt><span>SOLVED</span>已过题</dt>
-          <dd id="s-solved">0</dd>
-        </div>
-        <div>
-          <dt><span>COMPLETION</span>完成率</dt>
-          <dd id="s-pct2">0%</dd>
-        </div>
-      </dl>
-      <div class="problem-telemetry__meter">
-        <div class="pixel-bar pixel-bar--large" id="s-bar2-wrap" role="progressbar" aria-label="题目通过完成率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="s-bar2"></i></div>
-        <p>自动预勾选口径：仓库题解 + CF 已 AC</p>
-      </div>
+    <div class="hud-secondary">
+      <div class="hud-secondary__stat"><span>题目</span><b id="s-prob">0</b></div>
+      <div class="hud-secondary__stat"><span>已过题</span><b id="s-solved">0</b></div>
+      <div class="hud-secondary__stat"><span>完成率</span><b id="s-pct2">0%</b></div>
+      <div class="pixel-bar pixel-bar--secondary" id="s-bar2-wrap" role="progressbar" aria-label="题目通过完成率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="s-bar2"></i></div>
+      <span class="hud-secondary__note">仓库题解 + CF AC 自动预勾选</span>
     </div>
   </section>
 
   <div class="workspace shell">
-    <section class="mission-control panel" aria-labelledby="mission-title">
-      <div class="mission-control__head">
+    <aside class="achievements" aria-labelledby="achievements-title">
+      <div class="achievements__head">
         <div>
-          <p class="eyebrow">FILTER MATRIX / 02</p>
-          <h2 class="section-title" id="mission-title">MISSION CONTROL</h2>
+          <span class="ach-kicker">成长记录</span>
+          <h2 id="achievements-title">ACHIEVEMENTS</h2>
         </div>
-        <span class="terminal-state"><i aria-hidden="true"></i>TERMINAL READY</span>
+        <div class="achievements__tools">
+          <span class="achievements__count" id="achievement-count">0 / 6</span>
+          <button class="achievements__toggle" id="achievements-toggle" type="button" aria-expanded="true" aria-controls="achievements-body">收起</button>
+        </div>
       </div>
+      <div class="achievements__body" id="achievements-body">
+        <ul class="achievement-list" id="achievements-list">
+          <li class="achievement is-loading">LOADING…</li>
+        </ul>
+        <p class="ach-footnote">未记录成就达成时间，因此不显示解锁日期；NIGHT OWL 与 CONSISTENCY 因缺少训练时间戳未启用。</p>
+      </div>
+    </aside>
 
-      <div class="filters">
-        <label class="field field--search" for="q">
-          <span class="field__label">SEARCH <span>/ 搜索</span></span>
-          <span class="search-wrap">
-            <svg class="icon search-icon" aria-hidden="true" focusable="false"><use href="#icon-search"></use></svg>
-            <input type="search" id="q" placeholder="赛站 / 城市 / 年份…" autocomplete="off" spellcheck="false">
-          </span>
-        </label>
-        <label class="field" for="f-series">
-          <span class="field__label">SERIES <span>/ 赛制</span></span>
+    <section class="archive-zone" id="archive" aria-labelledby="archive-title" tabindex="-1">
+      <header class="archive-head">
+        <div class="archive-head__title">
+          <span class="archive-kicker">任务档案</span>
+          <h2 id="archive-title">CONTEST ARCHIVE</h2>
+        </div>
+        <div class="archive-head__meta">
+          <span><b id="archive-total">000</b> 个任务</span>
+          <span>2020 — 2026</span>
+        </div>
+      </header>
+
+      <section class="mission-bar" aria-label="搜索与筛选任务">
+        <div class="mission-bar__top">
+          <label class="sr-only" for="q">搜索赛站、城市或年份</label>
+          <div class="search-field">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-search"></use></svg>
+            <input type="search" id="q" placeholder="搜索赛站 / 城市 / 年份…" autocomplete="off" spellcheck="false">
+          </div>
+          <label class="sr-only" for="f-series">赛制</label>
           <select id="f-series">
             <option value="">全部赛制</option>
             <option value="CCPC">CCPC</option>
             <option value="ICPC">ICPC</option>
           </select>
-        </label>
-        <label class="field" for="f-cat">
-          <span class="field__label">CATEGORY <span>/ 类型</span></span>
+          <label class="sr-only" for="f-cat">比赛类型</label>
           <select id="f-cat">
             <option value="">全部类型</option>
             <option value="regional">区域赛</option>
@@ -278,13 +234,9 @@
             <option value="cf-round">CF Round</option>
             <option value="gym-other">CF 其它</option>
           </select>
-        </label>
-        <label class="field" for="f-year">
-          <span class="field__label">YEAR <span>/ 年份</span></span>
+          <label class="sr-only" for="f-year">年份</label>
           <select id="f-year"><option value="">全部年份</option></select>
-        </label>
-        <label class="field" for="f-status">
-          <span class="field__label">STATUS <span>/ 状态</span></span>
+          <label class="sr-only" for="f-status">完成状态</label>
           <select id="f-status">
             <option value="">全部状态</option>
             <option value="none">未开始</option>
@@ -292,86 +244,41 @@
             <option value="done">已 VP</option>
             <option value="has">仓库有题解</option>
           </select>
-        </label>
-        <label class="field" for="f-sort">
-          <span class="field__label">SORT <span>/ 排序</span></span>
+          <label class="sr-only" for="f-sort">排序</label>
           <select id="f-sort">
             <option value="year">按年份</option>
             <option value="unsolved">按未过题数</option>
             <option value="progress">按完成度</option>
           </select>
-        </label>
-      </div>
+        </div>
 
-      <div class="mission-control__foot">
-        <div class="mission-actions">
-          <button class="btn btn--ghost" id="b-expand" type="button">
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-expand"></use></svg><span>展开全部</span>
-          </button>
-          <button class="btn btn--ghost" id="b-collapse" type="button">
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-collapse"></use></svg><span>收起全部</span>
-          </button>
-          <span class="mission-actions__divider" aria-hidden="true"></span>
-          <button class="btn btn--cyan" id="b-export" type="button">
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-download"></use></svg><span>导出进度</span>
-          </button>
-          <button class="btn btn--purple" id="b-import" type="button">
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-upload"></use></svg><span>导入进度</span>
-          </button>
-          <button class="btn btn--danger" id="b-reset" type="button">
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-reset"></use></svg><span>重置</span>
-          </button>
+        <div class="mission-bar__bottom">
+          <div class="mission-actions">
+            <button class="btn" id="b-expand" type="button" title="展开当前筛选结果的全部题目">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-expand"></use></svg><span>展开</span>
+            </button>
+            <button class="btn" id="b-collapse" type="button" title="收起全部题目">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-collapse"></use></svg><span>收起</span>
+            </button>
+            <button class="btn btn--cyan" id="b-export" type="button">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-download"></use></svg><span>导出</span>
+            </button>
+            <button class="btn btn--purple" id="b-import" type="button">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-upload"></use></svg><span>导入</span>
+            </button>
+            <button class="btn btn--danger" id="b-reset" type="button">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-reset"></use></svg><span>重置</span>
+            </button>
+          </div>
+          <div class="mission-result">
+            <span id="result-count" aria-live="polite" aria-atomic="true">0 / 0</span>
+            <button class="text-btn" id="clear-filters" type="button" hidden>清除筛选</button>
+          </div>
         </div>
-        <div class="mission-result">
-          <span id="result-count" aria-live="polite" aria-atomic="true">SHOWING 0 / 0</span>
-          <button class="text-btn" id="clear-filters" type="button" hidden>清除筛选</button>
-        </div>
-      </div>
+        <p class="hint">点任务展开题目地图 · 点方块循环 <b>未做 → 已过 → 待复习</b> · 右键或 Delete 清空 · 进度保存在本机</p>
+      </section>
 
-      <p class="hint"><span class="hint__mark" aria-hidden="true">i</span>点赛站标题展开题目 · 点题目方块循环切换 <b>未做 → 已过 → 待复习</b> · 右键或按 Delete 清空 · 进度自动保存在本机</p>
-    </section>
-
-    <aside class="achievements panel" aria-labelledby="achievements-title">
-      <div class="achievements__head">
-        <div>
-          <p class="eyebrow">PLAYER LOG / 03</p>
-          <h2 class="section-title" id="achievements-title">ACHIEVEMENTS</h2>
-        </div>
-        <div class="achievements__tools">
-          <span class="achievements__count" id="achievement-count">0 / 4</span>
-          <button class="achievements__toggle" id="achievements-toggle" type="button" aria-expanded="true" aria-controls="achievements-body">收起成就</button>
-        </div>
-      </div>
-      <div class="achievements__body" id="achievements-body">
-        <p class="achievements__lead">只读取真实训练进度，不编造时间记录。</p>
-        <ul class="achievement-list" id="achievements-list">
-          <li class="achievement is-loading">LOADING PLAYER LOG…</li>
-        </ul>
-        <div class="achievement-note data-honesty">
-          <span class="achievement-note__label">DATA HONESTY</span>
-          <p><b>NIGHT OWL</b> 与 <b>CONSISTENCY</b> 未启用：旧存档缺少训练时间戳，无法推断你的训练日期。</p>
-        </div>
-        <div class="achievement-formula">
-          <span>EXP FORMULA</span>
-          <code>已过题 ×10 + 已 VP ×50</code>
-        </div>
-      </div>
-    </aside>
-
-    <section class="archive" id="archive" aria-labelledby="archive-title" tabindex="-1">
-      <div class="archive__head">
-        <div>
-          <p class="eyebrow">DATABASE / 160 RECORDS</p>
-          <h2 class="section-title" id="archive-title">CONTEST ARCHIVE</h2>
-          <p class="archive__lead">每一个未过的方块，都是下一次训练的任务坐标。</p>
-        </div>
-        <div class="archive__index">
-          <span>RECORD INDEX</span>
-          <strong id="archive-total">000</strong>
-        </div>
-      </div>
-
-      <div class="archive__legend" aria-label="题目方块图例">
+      <div class="archive-legend" aria-label="题目方块图例">
         <span><i class="legend-box legend-box--none" aria-hidden="true"></i>未做</span>
         <span><i class="legend-box legend-box--solved" aria-hidden="true">✓</i>已过</span>
         <span><i class="legend-box legend-box--review" aria-hidden="true">↻</i>待复习</span>
@@ -389,20 +296,10 @@
     <div class="footer-marquee" aria-hidden="true">
       <span>NEON ARENA</span><i></i><span>TRAINING NEVER ENDS</span><i></i><span>NEON ARENA</span><i></i><span>TRAINING NEVER ENDS</span>
     </div>
-    <div class="footer-grid">
-      <section>
-        <p class="footer-kicker">01 / DATA SOURCE</p>
-        <p>数据来源：<a id="src" href="#" target="_blank" rel="noopener">XCPC-Solutions</a></p>
-        <p>数据生成于 <span id="gen">—</span></p>
-      </section>
-      <section>
-        <p class="footer-kicker">02 / SAVE PROTOCOL</p>
-        <p>进度保存在本机浏览器 <code>localStorage</code>，换设备或换浏览器不同步。用「导出进度」备份成 JSON，「导入进度」可在别的设备恢复。</p>
-      </section>
-      <section>
-        <p class="footer-kicker">03 / LEGEND</p>
-        <p>题目清单里 <b>虚线框</b> 的题号表示该赛站官方题数里、仓库尚未收录题解的题；<b>实线框</b>表示仓库里已有你的题解。</p>
-      </section>
+    <div class="footer-info">
+      <p>数据来源：<a id="src" href="#" target="_blank" rel="noopener noreferrer">XCPC-Solutions</a> · 生成于 <span id="gen">—</span></p>
+      <p>进度存在本机浏览器 <code>localStorage</code>，换设备不同步；导出 JSON 备份，导入可恢复。</p>
+      <p><b>虚线</b>：仓库未收录的占位题；<b>实线</b>：已有题解，CF 已 AC 额外带青色角标。</p>
     </div>
     <div class="footer-bottom">
       <span>NEON ARENA // XCPC TRAINING SYSTEM</span>

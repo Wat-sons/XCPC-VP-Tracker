@@ -39,7 +39,7 @@ test('renders the NEON ARENA shell with real baseline telemetry', async ({ page 
   await expect(page.locator('#player-level')).toHaveText(/^LV\. \d{2}$/);
   await expect(page.locator('#player-rank')).not.toBeEmpty();
   await expect(page.locator('#exp-text')).toHaveText(/^\d{1,3}% EXP$/);
-  await expect(page.locator('.hud-card')).toHaveCount(4);
+  await expect(page.locator('.hud-metric')).toHaveCount(4);
   await expect(page.locator('#sys-date')).toHaveText(/^\d{4}\.\d{2}\.\d{2}$/);
   await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed', 'false');
 
@@ -49,6 +49,10 @@ test('renders the NEON ARENA shell with real baseline telemetry', async ({ page 
 
   const contestCards = page.locator('.card');
   await expect(contestCards).toHaveCount(160);
+  await expect(page.locator('.year-group')).toHaveCount(7);
+  await expect(page.locator('.year-group').first()).toHaveAttribute('data-year', '2020');
+  await expect(page.locator('.card.open')).toHaveCount(0);
+  await expect(page.locator('#achievements-list')).toBeVisible();
   const saved = await readState(page);
   expect(saved).toHaveProperty('vp');
   expect(saved).toHaveProperty('prob');
@@ -57,9 +61,55 @@ test('renders the NEON ARENA shell with real baseline telemetry', async ({ page 
   expect(Array.isArray(saved.seeded.cf)).toBe(true);
   expect(Object.values(saved.vp).some((v) => v && v.on && v.src === 'cf')).toBe(true);
 
-  await expect(page.locator('.achievement[data-achievement="first-blood"]')).toHaveClass(/is-unlocked/);
+  const unlocked = page.locator('.achievement.is-unlocked');
+  await expect(unlocked).toHaveCount(3);
+  for (const id of ['first-blood', 'perfect-run', 'archivist']) {
+    await expect(page.locator(`.achievement[data-achievement="${id}"]`)).toHaveClass(/is-unlocked/);
+  }
+  await expect(page.locator('#achievement-count')).toHaveText('3 / 6');
+  await expect(page.locator('[data-achievement="problem-hunter"]')).toHaveClass(/is-locked/);
+  await expect(page.locator('[data-achievement="problem-hunter"]')).toContainText('585 / 1000');
+  await expect(page.locator('[data-achievement="vp-veteran"]')).toHaveClass(/is-locked/);
+  await expect(page.locator('[data-achievement="vp-veteran"]')).toContainText('40 / 100');
+  const ghost = page.locator('[data-achievement="ghost-protocol"]');
+  await expect(ghost).toHaveClass(/is-hidden/);
+  await expect(ghost.locator('.achievement__title')).toHaveText('???');
+  await expect(ghost.locator('.achievement__desc')).not.toContainText('1344');
+  await expect(ghost.locator('.achievement__desc')).not.toContainText('全部');
   await expect(page.locator('[data-achievement="night-owl"]')).toHaveCount(0);
-  await expect(page.locator('.data-honesty')).toContainText('缺少');
+  await expect(page.locator('.ach-footnote')).toContainText('不显示解锁日期');
+});
+
+test('archives contests by year and keeps the first mission close to the first screen', async ({ page }) => {
+  await openFresh(page);
+  const years = await page.locator('.year-group').evaluateAll((nodes) => nodes.map((node) => node.dataset.year));
+  expect(years).toEqual(['2020', '2021', '2022', '2023', '2024', '2025', '2026']);
+  await expect(page.locator('.year-group[data-year="2020"] .card')).toHaveCount(11);
+  await expect(page.locator('.year-group[data-year="2025"] .card')).toHaveCount(60);
+
+  const desktop = await page.evaluate(() => {
+    const archive = document.querySelector('.archive-zone').getBoundingClientRect();
+    const firstCard = document.querySelector('.card').getBoundingClientRect();
+    return { archiveTop: Math.round(archive.top + scrollY), firstCardTop: Math.round(firstCard.top + scrollY) };
+  });
+  expect(desktop.archiveTop).toBeLessThan(850);
+  expect(desktop.firstCardTop).toBeLessThan(1000);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await page.waitForFunction(() => !document.getElementById('boot'));
+  const mobile = await page.evaluate(() => {
+    const archive = document.querySelector('.archive-zone').getBoundingClientRect();
+    const firstCard = document.querySelector('.card').getBoundingClientRect();
+    return {
+      archiveTop: Math.round(archive.top + scrollY),
+      firstCardTop: Math.round(firstCard.top + scrollY),
+      overflow: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+  expect(mobile.archiveTop).toBeLessThan(1500);
+  expect(mobile.firstCardTop).toBeLessThan(1650);
+  expect(mobile.overflow).toBeLessThanOrEqual(1);
 });
 
 test('keeps the original search, filters, count and expand/collapse behaviour', async ({ page }) => {
@@ -68,6 +118,7 @@ test('keeps the original search, filters, count and expand/collapse behaviour', 
 
   await page.locator('#q').fill('南京');
   await expect(cards).toHaveCount(6);
+  expect(await page.locator('.year-group').count()).toBeGreaterThan(0);
   await expect(page.locator('#result-count')).toContainText('6');
   await page.locator('#q').fill('Nanjing');
   await expect(cards).toHaveCount(6);
@@ -86,10 +137,15 @@ test('keeps the original search, filters, count and expand/collapse behaviour', 
   await page.locator('#f-cat').selectOption('');
   await page.locator('#f-year').selectOption('2020');
   await expect(cards).toHaveCount(11);
+  await expect(page.locator('.year-group')).toHaveCount(1);
   await page.locator('#f-year').selectOption('');
   await page.locator('#f-status').selectOption('has');
   await expect(cards).toHaveCount(18);
   await page.locator('#f-status').selectOption('');
+  await page.locator('#f-sort').selectOption('unsolved');
+  await expect(page.locator('.year-group')).toHaveCount(7);
+  await expect(page.locator('.year-group').first()).toHaveAttribute('data-year', '2020');
+  await page.locator('#f-sort').selectOption('year');
 
   await page.locator('#b-collapse').click();
   await expect(page.locator('.card.open')).toHaveCount(0);
@@ -347,7 +403,8 @@ test('mobile layout has no horizontal overflow and keeps controls/taps usable', 
   await page.setViewportSize({ width: 768, height: 900 });
   await page.reload();
   await expect(page.locator('.neon-brand')).toBeVisible();
-  await expect(page.locator('#achievements-list')).toBeVisible();
+  await expect(page.locator('#achievements-toggle')).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#achievements-list')).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
 });
 

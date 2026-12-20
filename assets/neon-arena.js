@@ -343,15 +343,6 @@
         unlocked: perfect >= 1
       },
       {
-        id: "problem-hunter",
-        icon: "icon-hunter",
-        title: "PROBLEM HUNTER",
-        desc: "累计通过 100 道题。",
-        current: o.solved,
-        target: 100,
-        unlocked: o.solved >= 100
-      },
-      {
         id: "archivist",
         icon: "icon-archive",
         title: "ARCHIVIST",
@@ -359,6 +350,34 @@
         current: archived,
         target: 10,
         unlocked: archived >= 10
+      },
+      {
+        id: "problem-hunter",
+        icon: "icon-hunter",
+        title: "PROBLEM HUNTER",
+        desc: "累计通过 1000 道题。",
+        current: o.solved,
+        target: 1000,
+        unlocked: o.solved >= 1000
+      },
+      {
+        id: "vp-veteran",
+        icon: "icon-flag",
+        title: "VP VETERAN",
+        desc: "累计完成 100 场已 VP。",
+        current: o.vp,
+        target: 100,
+        unlocked: o.vp >= 100
+      },
+      {
+        id: "ghost-protocol",
+        icon: "icon-crown",
+        title: "GHOST PROTOCOL",
+        desc: "把全部 " + o.prob + " 道题标记为已过。",
+        current: o.solved,
+        target: o.prob,
+        unlocked: o.prob > 0 && o.solved >= o.prob,
+        hidden: true
       }
     ];
   }
@@ -491,6 +510,8 @@
     });
     var sortBy = el.sort.value;
     out.sort(function (a, b) {
+      // 年份是档案库的一级章节；排序只在当年组内生效。
+      if (a.year !== b.year) return a.year - b.year;
       if (sortBy === "unsolved") {
         var d = (contestStats(a).total - contestStats(a).solved) - (contestStats(b).total - contestStats(b).solved);
         if (d) return -d;
@@ -498,7 +519,6 @@
         var d2 = contestStats(b).pct - contestStats(a).pct;
         if (d2) return d2;
       }
-      if (a.year !== b.year) return a.year - b.year;
       // 排序：CCPC → ICPC → 无赛事归属（CF 的场次排最后）
       var rank = { "CCPC": 0, "ICPC": 1 };
       var ra = rank[a.series] === undefined ? 2 : rank[a.series];
@@ -573,23 +593,33 @@
       + "</div>";
   }
 
-  function railHtml(c) {
+  function microHtml(c) {
     return c.problems.map(function (p) {
       var pv = probVal(c.id + "/" + p.id);
-      return '<span class="rail-cell state-' + STATE_NAME[pv.st]
+      return '<span class="micro-cell state-' + STATE_NAME[pv.st]
         + (p.unknown ? " unknown" : "")
         + ((pv.src === "cf" && pv.st === 1) ? " from-cf" : "")
-        + '" aria-hidden="true">' + esc(p.id) + "</span>";
+        + '"></span>';
     }).join("");
   }
 
+  function linksHtml(c) {
+    var html = (c.links || []).map(function (l) {
+      var k = l.kind === "QOJ" ? "qoj" : (l.kind === "CF Gym" ? "cf" : (l.kind === "VJudge" ? "vj" : ""));
+      return '<a class="' + k + '" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label || l.kind) + "</a>";
+    }).join("");
+    if (c.repoUrl) html += '<a href="' + esc(c.repoUrl) + '" target="_blank" rel="noopener noreferrer">仓库题解</a>';
+    if (c.hasEditorial && c.solutionDir) {
+      html += '<a href="https://github.com/Wat-sons/XCPC-Solutions/blob/main/' + esc(c.solutionDir)
+        + '/editorial.md" target="_blank" rel="noopener noreferrer">外链题解</a>';
+    }
+    return html;
+  }
+
   function cardMetaText(c, s) {
-    var meta = [];
-    if (c.totalProblems) meta.push("官方 " + c.totalProblems + " 题");
-    meta.push("已过 " + s.solved);
-    if (s.review) meta.push("待复习 " + s.review);
-    if (!c.totalProblems) meta.push("题数 " + s.total);
-    return meta.join(" · ") + " // 点击方块循环切换：未做 → 已过 → 待复习";
+    var meta = "题目地图 // " + s.total + " 题 · 已过 " + s.solved;
+    if (s.review) meta += " · 待复习 " + s.review;
+    return meta + " // 点击方块循环：未做 → 已过 → 待复习";
   }
 
   function cfStatusText(cf) {
@@ -599,34 +629,15 @@
     return "CF 记录";
   }
 
-  function renderCard(c, displayIndex) {
+  function renderCard(c) {
     var s = contestStats(c);
     var open = S.open[c.id] === true;
     var status = s.status;
     var originalIndex = CONTESTS.indexOf(c) + 1;
     var bodyId = "body-" + esc(c.id);
-
-    var linkHtml = (c.links || []).map(function (l) {
-      var k = l.kind === "QOJ" ? "qoj" : (l.kind === "CF Gym" ? "cf" : (l.kind === "VJudge" ? "vj" : ""));
-      return '<a class="' + k + '" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label || l.kind) + "</a>";
-    }).join("");
-    if (c.repoUrl) linkHtml += '<a href="' + esc(c.repoUrl) + '" target="_blank" rel="noopener noreferrer">仓库题解</a>';
-    if (c.hasEditorial && c.solutionDir) {
-      linkHtml += '<a href="https://github.com/Wat-sons/XCPC-Solutions/blob/main/' + esc(c.solutionDir)
-        + '/editorial.md" target="_blank" rel="noopener noreferrer">外链题解</a>';
-    }
-
-    var tags = (c.series
-      ? '<span class="tag ' + (c.series === "CCPC" ? "ccpc" : "icpc") + '">' + esc(c.series) + "</span>"
-      : "")
-      + catTagsHtml(c)
-      + '<span class="tag">' + esc(c.year) + "</span>";
-    var dv = divTag(c);
-    if (dv) tags += '<span class="tag div">' + esc(dv) + "</span>";
-    if (c.solutionDir) tags += '<span class="tag has">有题解</span>';
-
     var cf = cfForContest(c);
-    if (cf && cf.status === "vp") tags += '<span class="tag cfvp">CF 已 VP</span>';
+    var linkHtml = linksHtml(c);
+    var seriesLabel = c.series || (c.cfId || (cf && cf.contestId) ? "CF" : "OPEN");
 
     var noteHtml = "";
     if (c.note) noteHtml += '<div class="note"><b>NOTE //</b> ' + esc(c.note) + "</div>";
@@ -652,43 +663,84 @@
       ? vpVisible + "，当前已完成，点击切换为未完成"
       : vpVisible + "，当前未标记，点击标记整场 VP 已完成";
 
+    var metaBits = [];
+    catLabels(c).forEach(function (x) { metaBits.push('<span class="meta-cat">' + esc(x.label) + "</span>"); });
+    var dv = divTag(c);
+    if (dv) metaBits.push('<span class="meta-div">' + esc(dv) + "</span>");
+    metaBits.push("<span>" + (c.totalProblems ? "官方 " + c.totalProblems + " 题" : "题数 " + s.total) + "</span>");
+    if (c.solutionDir) metaBits.push('<span class="meta-repo">题解</span>');
+    if (cf && cf.status === "vp") metaBits.push('<span class="meta-cf">CF 已 VP</span>');
+    var firstLink = (c.links || [])[0];
+    if (firstLink) {
+      metaBits.push('<a class="launch-link" href="' + esc(firstLink.url)
+        + '" target="_blank" rel="noopener noreferrer" aria-label="开赛：在新标签页打开 '
+        + esc(firstLink.label || firstLink.kind || "比赛") + '">开赛 <span aria-hidden="true">↗</span></a>');
+    }
+
     var probs = c.problems.map(function (p, i) { return problemHtml(c, p, i); }).join("");
 
     return '<article class="card status-' + status + (open ? " open" : "") + (status === "done" ? " done" : "")
       + '" data-id="' + esc(c.id) + '" data-status="' + status + '">'
       + '<div class="card__hd" data-act="toggle">'
-      +   '<div class="card__index" aria-hidden="true"><span>NO.</span><strong>' + pad3(originalIndex) + "</strong></div>"
+      +   '<div class="card__index" aria-hidden="true"><span>#</span><strong>' + pad3(originalIndex) + '</strong><span class="card__series">' + esc(seriesLabel) + "</span></div>"
       +   '<div class="card__summary">'
-      +     '<div class="card__tags">' + tags + "</div>"
       +     '<button type="button" class="title-toggle" data-act="toggle" aria-expanded="' + open + '" aria-controls="' + bodyId + '">'
       +       '<span class="title">' + displayName(c) + "</span>"
       +     "</button>"
-      +     '<div class="links">' + linkHtml + "</div>"
+      +     '<div class="card__meta">' + metaBits.join("") + "</div>"
       +   "</div>"
       +   '<div class="card__telemetry">'
-      +     '<div class="card__statusline"><span class="status-chip status-' + status + '">' + STATUS_TEXT[status] + '</span>'
-      +       '<span class="count">' + s.solved + "/" + s.total + " · " + s.pct + "%</span></div>"
-      +     '<div class="mini-bar" aria-hidden="true"><i style="width:' + s.pct + '%"></i></div>'
+      +     '<div class="card__statusline"><span class="status-chip status-' + status + '">' + STATUS_TEXT[status] + "</span>"
+      +       '<span class="card__pct">' + s.pct + "%</span></div>"
+      +     '<div class="card__micro-wrap"><div class="card__micro" aria-hidden="true">' + microHtml(c) + '</div><span class="count">' + s.solved + "/" + s.total + "</span></div>"
+      +   "</div>"
+      +   '<div class="card__actions">'
       +     '<button type="button" class="vp' + (s.vp ? " on" : "") + '" data-act="vp" aria-pressed="' + s.vp
       +       '" title="' + esc(vpTitle) + '" aria-label="' + esc(vpLabel) + '">'
       +       '<span class="box" aria-hidden="true">✓</span><span>已 VP</span>'
       +       (s.vpSrc === "cf" ? '<span class="cf-mark">·CF</span>' : "")
       +     "</button>"
+      +     '<button type="button" class="card__chevron" data-act="toggle" aria-expanded="' + open
+      +       '" aria-controls="' + bodyId + '" aria-label="' + (open ? "收起题目" : "展开题目") + '">'
+      +       '<svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chevron"></use></svg>'
+      +     "</button>"
       +   "</div>"
-      +   '<button type="button" class="card__chevron" data-act="toggle" aria-expanded="' + open
-      +     '" aria-controls="' + bodyId + '" aria-label="' + (open ? "收起题目" : "展开题目") + '">'
-      +     '<svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chevron"></use></svg>'
-      +   "</button>"
       + "</div>"
-      + '<div class="card__rail" aria-hidden="true">' + railHtml(c) + "</div>"
       + '<div class="card__body" id="' + bodyId + '" aria-hidden="' + (!open) + '"' + (open ? "" : " inert") + ">"
       +   '<div class="card__body-inner"><div class="card__content">'
-      +     '<p class="sec-label">' + esc(cardMetaText(c, s)) + "</p>"
+      +     '<div class="card__maphead"><p class="sec-label">' + esc(cardMetaText(c, s)) + "</p>"
+      +       '<div class="links">' + linkHtml + "</div></div>"
       +     '<div class="plist">' + (probs || '<div class="empty">暂无题目数据</div>') + "</div>"
       +     noteHtml
       +   "</div></div>"
       + "</div>"
       + "</article>";
+  }
+
+  function yearStats(items) {
+    var total = 0, solved = 0, vp = 0;
+    items.forEach(function (c) {
+      var s = contestStats(c);
+      total += s.total;
+      solved += s.solved;
+      if (s.vp) vp++;
+    });
+    return { total: total, solved: solved, vp: vp, pct: total ? Math.round(solved * 100 / total) : 0 };
+  }
+
+  function renderYearGroup(group) {
+    var ys = yearStats(group.items);
+    var yearKey = esc(group.year || "unknown");
+    return '<section class="year-group" data-year="' + yearKey + '" aria-labelledby="year-' + yearKey + '">'
+      + '<header class="year-head" id="year-' + yearKey + '">'
+      +   '<div class="year-head__year"><span>YEAR</span><strong>' + esc(group.year || "----") + "</strong></div>"
+      +   '<div class="year-head__rule" aria-hidden="true"></div>'
+      +   '<div class="year-head__stats"><span><b>' + group.items.length + "</b> 场</span>"
+      +     '<span>已 VP <b>' + ys.vp + "</b></span><span>题 <b>" + ys.solved + "/" + ys.total + "</b></span>"
+      +     '<span class="year-head__bar" aria-hidden="true"><i style="width:' + ys.pct + '%"></i></span></div>'
+      + "</header>"
+      + '<div class="year-list">' + group.items.map(renderCard).join("") + "</div>"
+      + "</section>";
   }
 
   function emptyStateHtml() {
@@ -702,8 +754,18 @@
 
   function render() {
     var rows = applyFilters();
-    el.list.innerHTML = rows.map(renderCard).join("") || emptyStateHtml();
-    el.resultCount.textContent = "SHOWING " + pad3(rows.length) + " / " + pad3(CONTESTS.length);
+    var groups = [];
+    var byYear = Object.create(null);
+    rows.forEach(function (c) {
+      var year = c.year || 0;
+      if (!byYear[year]) {
+        byYear[year] = { year: year, items: [] };
+        groups.push(byYear[year]);
+      }
+      byYear[year].items.push(c);
+    });
+    el.list.innerHTML = groups.map(renderYearGroup).join("") || emptyStateHtml();
+    el.resultCount.textContent = "显示 " + rows.length + " / " + CONTESTS.length;
     el.clearFilters.hidden = !hasActiveFilters();
     el.archiveTotal.textContent = pad3(CONTESTS.length);
     updateHeader();
@@ -723,11 +785,11 @@
       statusChip.textContent = STATUS_TEXT[status];
     }
     var count = card.querySelector(".count");
-    if (count) count.textContent = s.solved + "/" + s.total + " · " + s.pct + "%";
-    var bar = card.querySelector(".mini-bar > i");
-    if (bar) bar.style.width = s.pct + "%";
-    var rail = card.querySelector(".card__rail");
-    if (rail) rail.innerHTML = railHtml(c);
+    if (count) count.textContent = s.solved + "/" + s.total;
+    var pct = card.querySelector(".card__pct");
+    if (pct) pct.textContent = s.pct + "%";
+    var micro = card.querySelector(".card__micro");
+    if (micro) micro.innerHTML = microHtml(c);
     var label = card.querySelector(".sec-label");
     if (label) label.textContent = cardMetaText(c, s);
   }
@@ -788,29 +850,38 @@
     if (expNext) expNext.textContent = p.next.toLocaleString("en-US") + " XP";
   }
 
-  function achievementProgressText(a) {
-    return a.current + " / " + a.target;
-  }
-
   function updateAchievements(stats, freshIds) {
     var list = getAchievements(stats);
     var fresh = freshIds || [];
     var unlocked = list.filter(function (a) { return a.unlocked; }).length;
     el.achievementCount.textContent = unlocked + " / " + list.length;
     el.achievementList.innerHTML = list.map(function (a) {
-      var pct = Math.min(100, Math.round(a.current * 100 / a.target));
-      var icon = '<svg class="icon" aria-hidden="true" focusable="false"><use href="#' + a.icon + '"></use></svg>';
-      return '<li class="achievement' + (a.unlocked ? " is-unlocked" : "")
+      var hidden = !!a.hidden && !a.unlocked;
+      var stateClass = a.unlocked ? "is-unlocked" : (hidden ? "is-hidden" : "is-locked");
+      var stateText = a.unlocked ? "已解锁" : (hidden ? "隐藏" : "下一目标");
+      var icon = hidden
+        ? '<span aria-hidden="true">?</span>'
+        : '<svg class="icon" aria-hidden="true" focusable="false"><use href="#' + a.icon + '"></use></svg>';
+      var progress = "";
+      if (!a.unlocked) {
+        if (hidden) {
+          progress = '<div class="achievement__progress"><span>???</span></div>';
+        } else {
+          var pct = Math.min(100, Math.round(a.current * 100 / Math.max(1, a.target)));
+          progress = '<div class="achievement__progress"><span>' + esc(a.current + " / " + a.target) + "</span>"
+            + '<span class="achievement__bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span></div>';
+        }
+      }
+      return '<li class="achievement ' + stateClass
         + (fresh.indexOf(a.id) !== -1 ? " is-new" : "")
         + '" data-achievement="' + a.id + '">'
-        + '<div class="achievement__icon" aria-hidden="true">' + icon + "</div>"
+        + '<div class="achievement__icon" aria-hidden="true">' + icon + '</div>'
         + '<div class="achievement__body">'
-        +   '<h3 class="achievement__title">' + esc(a.title) + "</h3>"
-        +   '<p class="achievement__desc">' + esc(a.desc) + "</p>"
-        +   '<div class="achievement__progress"><span>' + esc(achievementProgressText(a)) + "</span>"
-        +     '<span class="achievement__bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span></div>'
+        +   '<h3 class="achievement__title">' + esc(hidden ? "???" : a.title) + "</h3>"
+        +   '<p class="achievement__desc">' + esc(hidden ? "达成条件暂未公开。" : a.desc) + "</p>"
+        +   progress
         + "</div>"
-        + '<span class="achievement__lock">' + (a.unlocked ? "UNLOCKED" : "LOCKED") + "</span>"
+        + '<span class="achievement__state">' + stateText + "</span>"
         + "</li>";
     }).join("");
   }
@@ -913,21 +984,21 @@
     else if (audioCtx && audioCtx.state === "running") audioCtx.suspend();
   }
 
-  var mobileAchievements = window.matchMedia ? window.matchMedia("(max-width: 760px)") : null;
+  var compactAchievements = window.matchMedia ? window.matchMedia("(max-width: 1160px)") : null;
 
   function setAchievementsCollapsed(collapsed) {
     if (!el.achievementsPanel || !el.achievementsToggle) return;
     el.achievementsPanel.classList.toggle("is-collapsed", collapsed);
     el.achievementsToggle.setAttribute("aria-expanded", String(!collapsed));
-    el.achievementsToggle.textContent = collapsed ? "展开成就" : "收起成就";
+    el.achievementsToggle.textContent = collapsed ? "展开" : "收起";
   }
 
   function initAchievementsDisclosure() {
-    if (!mobileAchievements) return;
-    setAchievementsCollapsed(mobileAchievements.matches);
+    if (!compactAchievements) return;
+    setAchievementsCollapsed(compactAchievements.matches);
     var onChange = function (event) { setAchievementsCollapsed(event.matches); };
-    if (mobileAchievements.addEventListener) mobileAchievements.addEventListener("change", onChange);
-    else if (mobileAchievements.addListener) mobileAchievements.addListener(onChange);
+    if (compactAchievements.addEventListener) compactAchievements.addEventListener("change", onChange);
+    else if (compactAchievements.addListener) compactAchievements.addListener(onChange);
   }
 
   function toast(msg) {
@@ -1276,10 +1347,6 @@
   updateSoundButton();
   load();
   seed();
-  // 默认展开「仓库已有题解」的赛站，方便直接接着打
-  if (Object.keys(S.open).length === 0) {
-    CONTESTS.forEach(function (c) { if (c.solutionDir) S.open[c.id] = true; });
-  }
   render();
 
   if (el.boot) {

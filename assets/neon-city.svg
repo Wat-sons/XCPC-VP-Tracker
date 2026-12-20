@@ -1,196 +1,313 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 280" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges">
   <style>
     @media (prefers-reduced-motion: no-preference) {
-      .city-lights { animation: city-lights 26s steps(2, end) infinite; }
-      .beacon-a { animation: beacon 7s steps(2, end) infinite; }
-      .beacon-b { animation: beacon 9s steps(2, end) 1.8s infinite; }
-      .sign-a { animation: sign-flicker 17s steps(1, end) infinite; }
-      @keyframes city-lights { 0%, 100% { opacity: .62; } 45% { opacity: .9; } 72% { opacity: .7; } }
-      @keyframes beacon { 0%, 70% { opacity: .3; } 75%, 100% { opacity: 1; } }
-      @keyframes sign-flicker { 0%, 88%, 93%, 100% { opacity: .8; } 90% { opacity: .28; } 95% { opacity: .5; } }
+      .city-lights { animation: city-lights 24s steps(2, end) infinite; }
+      .beacon-a { animation: beacon-a 7.5s steps(2, end) infinite; }
+      .beacon-b { animation: beacon-b 10.5s steps(2, end) 1.6s infinite; }
+      .holo-screen { animation: holo-screen 13s steps(1, end) infinite; }
+      .scan-bar { animation: scan-bar 8s steps(8, end) infinite; }
+      @keyframes city-lights { 0%, 100% { opacity: .58; } 42% { opacity: .93; } 73% { opacity: .7; } }
+      @keyframes beacon-a { 0%, 72% { opacity: .35; } 76%, 100% { opacity: 1; } }
+      @keyframes beacon-b { 0%, 80% { opacity: .3; } 84%, 100% { opacity: 1; } }
+      @keyframes holo-screen { 0%, 90%, 100% { opacity: 1; } 92% { opacity: .55; } 94% { opacity: .85; } }
+      @keyframes scan-bar { 0% { transform: translateY(0); } 100% { transform: translateY(38px); } }
     }
   </style>
+
   <defs>
     <pattern id="win-far" width="16" height="18" patternUnits="userSpaceOnUse">
-      <rect x="4" y="5" width="5" height="6" fill="#5f5a7e" opacity=".42"/>
-      <rect x="11" y="5" width="2" height="2" fill="#21e6d0" opacity=".12"/>
+      <rect x="4" y="5" width="5" height="6" fill="#595b83" opacity=".42"/>
+      <rect x="11" y="5" width="2" height="2" fill="#21e6d0" opacity=".14"/>
     </pattern>
     <pattern id="win-mid" width="18" height="22" patternUnits="userSpaceOnUse">
-      <rect x="4" y="6" width="5" height="7" fill="#7a7597" opacity=".42"/>
-      <rect x="12" y="6" width="2" height="7" fill="#a855f7" opacity=".15"/>
+      <rect x="4" y="6" width="5" height="7" fill="#72759c" opacity=".38"/>
+      <rect x="12" y="6" width="2" height="7" fill="#a855f7" opacity=".18"/>
+      <rect x="4" y="16" width="5" height="2" fill="#f0c75e" opacity=".13"/>
     </pattern>
-    <pattern id="win-yellow" width="20" height="24" patternUnits="userSpaceOnUse">
-      <rect x="5" y="7" width="4" height="5" fill="#f0c75e" opacity=".34"/>
-      <rect x="14" y="15" width="2" height="2" fill="#ff4fa3" opacity=".28"/>
+    <pattern id="win-cool" width="16" height="20" patternUnits="userSpaceOnUse">
+      <rect x="3" y="5" width="3" height="7" fill="#21e6d0" opacity=".28"/>
+      <rect x="9" y="5" width="3" height="4" fill="#6c5c9e" opacity=".35"/>
+      <rect x="9" y="12" width="3" height="4" fill="#4f426e" opacity=".32"/>
     </pattern>
-    <pattern id="win-cyan" width="14" height="20" patternUnits="userSpaceOnUse">
-      <rect x="3" y="5" width="2" height="6" fill="#21e6d0" opacity=".32"/>
-      <rect x="9" y="12" width="3" height="2" fill="#a8fff5" opacity=".22"/>
+    <pattern id="win-warm" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect x="4" y="5" width="4" height="5" fill="#f0c75e" opacity=".34"/>
+      <rect x="13" y="13" width="3" height="3" fill="#ff4fa3" opacity=".3"/>
+    </pattern>
+    <pattern id="tower-grid" width="12" height="16" patternUnits="userSpaceOnUse">
+      <rect x="2" y="4" width="5" height="7" fill="#65638c" opacity=".42"/>
+      <rect x="9" y="4" width="1" height="7" fill="#a855f7" opacity=".18"/>
+    </pattern>
+    <pattern id="screen-lines" width="12" height="8" patternUnits="userSpaceOnUse">
+      <rect x="0" y="3" width="8" height="1" fill="#21e6d0" opacity=".5"/>
+      <rect x="10" y="3" width="2" height="1" fill="#a855f7" opacity=".35"/>
     </pattern>
   </defs>
 
-  <!-- Deep background structures -->
-  <g fill="#131321">
-    <rect x="0" y="164" width="57" height="116"/>
-    <rect x="68" y="122" width="38" height="158"/>
-    <rect x="112" y="150" width="50" height="130"/>
-    <rect x="169" y="98" width="34" height="182"/>
-    <rect x="213" y="144" width="61" height="136"/>
-    <rect x="284" y="112" width="42" height="168"/>
-    <rect x="334" y="150" width="46" height="130"/>
-    <rect x="393" y="84" width="39" height="196"/>
-    <rect x="441" y="134" width="55" height="146"/>
-    <rect x="508" y="106" width="32" height="174"/>
-    <rect x="550" y="150" width="54" height="130"/>
-    <rect x="619" y="94" width="40" height="186"/>
-    <rect x="671" y="130" width="34" height="150"/>
-    <rect x="712" y="108" width="58" height="172"/>
-    <rect x="779" y="70" width="31" height="210"/>
-    <rect x="820" y="144" width="53" height="136"/>
-    <rect x="882" y="100" width="35" height="180"/>
-    <rect x="927" y="152" width="57" height="128"/>
-    <rect x="994" y="90" width="38" height="190"/>
-    <rect x="1043" y="140" width="53" height="140"/>
-    <rect x="1106" y="112" width="42" height="168"/>
-    <rect x="1155" y="78" width="32" height="202"/>
-    <rect x="1196" y="148" width="51" height="132"/>
-    <rect x="1257" y="104" width="38" height="176"/>
-    <rect x="1307" y="140" width="56" height="140"/>
-    <rect x="1375" y="118" width="65" height="162"/>
+  <!-- sky bands and stars -->
+  <rect width="1440" height="460" fill="#0b0d18"/>
+  <rect y="0" width="1440" height="154" fill="#0d0f1c"/>
+  <rect y="154" width="1440" height="120" fill="#111126"/>
+  <rect y="274" width="1440" height="112" fill="#17142d"/>
+  <rect y="386" width="1440" height="74" fill="#0c1020"/>
+
+  <g fill="#aaa6c3">
+    <rect x="82" y="48" width="2" height="2" opacity=".55"/>
+    <rect x="250" y="86" width="3" height="3" opacity=".28"/>
+    <rect x="391" y="37" width="2" height="2" opacity=".6"/>
+    <rect x="541" y="116" width="2" height="2" opacity=".4"/>
+    <rect x="668" y="63" width="3" height="3" opacity=".34"/>
+    <rect x="756" y="37" width="2" height="2" opacity=".5"/>
+    <rect x="843" y="93" width="2" height="2" opacity=".3"/>
+    <rect x="925" y="42" width="2" height="2" opacity=".65"/>
+    <rect x="1250" y="68" width="2" height="2" opacity=".4"/>
+    <rect x="1368" y="42" width="3" height="3" opacity=".32"/>
+  </g>
+  <g fill="#a855f7" opacity=".55">
+    <rect x="316" y="62" width="4" height="1"/>
+    <rect x="703" y="96" width="6" height="1"/>
+    <rect x="1296" y="32" width="4" height="1"/>
   </g>
 
-  <!-- Far window beds -->
-  <g opacity=".72">
-    <rect x="70" y="140" width="32" height="60" fill="url(#win-far)"/>
-    <rect x="171" y="114" width="28" height="80" fill="url(#win-far)"/>
-    <rect x="397" y="102" width="31" height="90" fill="url(#win-far)"/>
-    <rect x="624" y="112" width="30" height="80" fill="url(#win-far)"/>
-    <rect x="784" y="90" width="21" height="96" fill="url(#win-far)"/>
-    <rect x="996" y="110" width="30" height="80" fill="url(#win-far)"/>
-    <rect x="1158" y="96" width="26" height="90" fill="url(#win-far)"/>
+  <!-- pixel moon / sky eye -->
+  <g>
+    <rect x="1134" y="28" width="32" height="16" fill="#231c3f"/>
+    <rect x="1094" y="44" width="112" height="16" fill="#251d43"/>
+    <rect x="1078" y="60" width="144" height="16" fill="#2a2049"/>
+    <rect x="1070" y="76" width="160" height="16" fill="#2a2049"/>
+    <rect x="1062" y="92" width="176" height="16" fill="#2e224f"/>
+    <rect x="1062" y="108" width="176" height="16" fill="#302452"/>
+    <rect x="1062" y="124" width="176" height="16" fill="#2e224f"/>
+    <rect x="1070" y="140" width="160" height="16" fill="#2a2049"/>
+    <rect x="1078" y="156" width="144" height="16" fill="#2a2049"/>
+    <rect x="1094" y="172" width="112" height="16" fill="#251d43"/>
+    <rect x="1112" y="188" width="76" height="16" fill="#211a3b"/>
+    <g fill="#40346a" opacity=".65">
+      <rect x="1090" y="60" width="32" height="4"/>
+      <rect x="1082" y="92" width="20" height="4"/>
+      <rect x="1078" y="124" width="12" height="4"/>
+      <rect x="1100" y="140" width="24" height="3"/>
+    </g>
+    <g fill="#21e6d0" opacity=".45">
+      <rect x="1122" y="78" width="4" height="4"/>
+      <rect x="1168" y="98" width="6" height="3"/>
+      <rect x="1198" y="132" width="3" height="3"/>
+      <rect x="1110" y="160" width="4" height="2"/>
+    </g>
+    <g fill="#ff4fa3" opacity=".42">
+      <rect x="1152" y="54" width="8" height="2"/>
+      <rect x="1214" y="108" width="3" height="3"/>
+      <rect x="1143" y="148" width="5" height="2"/>
+    </g>
+    <rect x="1140" y="80" width="28" height="2" fill="#3c315f" opacity=".7"/>
+    <rect x="1124" y="112" width="62" height="2" fill="#3c315f" opacity=".7"/>
+    <rect x="1132" y="144" width="40" height="2" fill="#3c315f" opacity=".6"/>
   </g>
 
-  <!-- Roof details and antennas -->
-  <g fill="#24223b">
-    <rect x="178" y="72" width="16" height="26"/>
-    <rect x="182" y="48" width="8" height="24"/>
-    <rect x="184" y="28" width="4" height="20"/>
-    <rect x="402" y="60" width="20" height="24"/>
-    <rect x="407" y="38" width="10" height="22"/>
-    <rect x="410" y="20" width="4" height="18"/>
-    <rect x="788" y="44" width="14" height="26"/>
-    <rect x="790" y="20" width="10" height="24"/>
-    <rect x="794" y="8" width="2" height="12"/>
-    <rect x="1002" y="62" width="22" height="28"/>
-    <rect x="1010" y="38" width="6" height="24"/>
-    <rect x="1160" y="54" width="22" height="24"/>
-    <rect x="1168" y="28" width="6" height="26"/>
-    <rect x="1170" y="8" width="2" height="20"/>
-    <rect x="1270" y="78" width="14" height="26"/>
-    <rect x="1274" y="54" width="6" height="24"/>
+  <!-- distant skyline -->
+  <g fill="#131529">
+    <rect x="0" y="320" width="56" height="140"/>
+    <rect x="62" y="286" width="36" height="174"/>
+    <rect x="104" y="334" width="72" height="126"/>
+    <rect x="184" y="300" width="43" height="160"/>
+    <rect x="233" y="338" width="62" height="122"/>
+    <rect x="300" y="282" width="38" height="178"/>
+    <rect x="344" y="318" width="62" height="142"/>
+    <rect x="412" y="294" width="42" height="166"/>
+    <rect x="459" y="334" width="70" height="126"/>
+    <rect x="535" y="302" width="38" height="158"/>
+    <rect x="579" y="272" width="48" height="188"/>
+    <rect x="635" y="332" width="62" height="128"/>
+    <rect x="706" y="308" width="40" height="152"/>
+    <rect x="752" y="280" width="50" height="180"/>
+    <rect x="811" y="330" width="48" height="130"/>
+    <rect x="864" y="276" width="46" height="184"/>
+    <rect x="917" y="310" width="44" height="150"/>
+    <rect x="968" y="338" width="60" height="122"/>
+    <rect x="1034" y="290" width="44" height="170"/>
+    <rect x="1084" y="326" width="48" height="134"/>
+    <rect x="1137" y="278" width="38" height="182"/>
+    <rect x="1181" y="320" width="52" height="140"/>
+    <rect x="1239" y="286" width="39" height="174"/>
+    <rect x="1284" y="332" width="50" height="128"/>
+    <rect x="1340" y="292" width="42" height="168"/>
+    <rect x="1387" y="314" width="53" height="146"/>
   </g>
-  <g fill="#21e6d0">
-    <rect class="beacon-a" x="184" y="25" width="4" height="3"/>
-    <rect class="beacon-b" x="410" y="17" width="4" height="3"/>
-    <rect class="beacon-a" x="794" y="5" width="2" height="3"/>
-    <rect class="beacon-b" x="1170" y="5" width="2" height="3"/>
+  <g opacity=".7">
+    <rect x="64" y="302" width="28" height="76" fill="url(#win-far)"/>
+    <rect x="302" y="300" width="34" height="88" fill="url(#win-far)"/>
+    <rect x="582" y="284" width="42" height="94" fill="url(#win-far)"/>
+    <rect x="866" y="290" width="42" height="86" fill="url(#win-far)"/>
+    <rect x="1139" y="294" width="32" height="92" fill="url(#win-far)"/>
+    <rect x="1342" y="310" width="36" height="80" fill="url(#win-far)"/>
   </g>
-  <g fill="#ff4fa3">
-    <rect class="beacon-b" x="788" y="42" width="2" height="2"/>
-    <rect class="beacon-a" x="1168" y="26" width="2" height="2"/>
-  </g>
-
-  <!-- Mid-ground towers -->
-  <g fill="#1b1930" stroke="#2d2948" stroke-width="1">
-    <rect x="40" y="190" width="84" height="90"/>
-    <rect x="143" y="170" width="93" height="110"/>
-    <rect x="258" y="190" width="62" height="90"/>
-    <rect x="352" y="176" width="88" height="104"/>
-    <rect x="460" y="196" width="66" height="84"/>
-    <rect x="557" y="168" width="94" height="112"/>
-    <rect x="675" y="184" width="71" height="96"/>
-    <rect x="762" y="156" width="81" height="124"/>
-    <rect x="865" y="182" width="86" height="98"/>
-    <rect x="973" y="170" width="72" height="110"/>
-    <rect x="1070" y="190" width="83" height="90"/>
-    <rect x="1178" y="168" width="90" height="112"/>
-    <rect x="1290" y="184" width="94" height="96"/>
-    <rect x="1396" y="200" width="44" height="80"/>
-  </g>
-
-  <!-- Mid window beds -->
-  <g opacity=".8">
-    <rect x="152" y="188" width="75" height="76" fill="url(#win-mid)"/>
-    <rect x="364" y="194" width="64" height="62" fill="url(#win-yellow)"/>
-    <rect x="575" y="188" width="62" height="70" fill="url(#win-cyan)"/>
-    <rect x="770" y="178" width="60" height="76" fill="url(#win-mid)"/>
-    <rect x="988" y="188" width="44" height="68" fill="url(#win-yellow)"/>
-    <rect x="1188" y="188" width="66" height="72" fill="url(#win-cyan)"/>
-    <rect x="1300" y="202" width="66" height="56" fill="url(#win-mid)"/>
-  </g>
-
-  <!-- Roof signs and edge lights -->
-  <g class="city-lights">
-    <rect x="70" y="207" width="36" height="3" fill="#a855f7" opacity=".78"/>
-    <rect x="76" y="216" width="24" height="36" fill="#21e6d0" opacity=".2"/>
-    <rect x="104" y="203" width="2" height="54" fill="#21e6d0" opacity=".45"/>
-    <rect x="287" y="208" width="28" height="2" fill="#f0c75e" opacity=".65"/>
-    <rect x="470" y="220" width="44" height="2" fill="#ff4fa3" opacity=".5"/>
-    <rect x="511" y="212" width="2" height="48" fill="#ff4fa3" opacity=".4"/>
-    <rect x="603" y="213" width="40" height="2" fill="#21e6d0" opacity=".7"/>
-    <rect x="685" y="206" width="3" height="50" fill="#a855f7" opacity=".6"/>
-    <rect x="698" y="222" width="34" height="2" fill="#a855f7" opacity=".7"/>
-    <rect x="882" y="214" width="52" height="2" fill="#21e6d0" opacity=".55"/>
-    <rect x="984" y="222" width="48" height="2" fill="#ff4fa3" opacity=".55"/>
-    <rect x="1081" y="214" width="2" height="55" fill="#21e6d0" opacity=".45"/>
-    <rect x="1110" y="208" width="28" height="2" fill="#a855f7" opacity=".8"/>
-    <rect x="1251" y="210" width="2" height="63" fill="#f0c75e" opacity=".55"/>
-    <rect x="1324" y="214" width="48" height="3" fill="#21e6d0" opacity=".65"/>
-    <rect x="1388" y="218" width="2" height="43" fill="#ff4fa3" opacity=".55"/>
-  </g>
-
-  <!-- Foreground modular platforms, cables and small signs -->
-  <g fill="#131222">
-    <rect x="0" y="252" width="1440" height="28"/>
-    <rect x="92" y="236" width="130" height="20"/>
-    <rect x="228" y="242" width="110" height="16"/>
-    <rect x="458" y="234" width="150" height="22"/>
-    <rect x="790" y="238" width="126" height="20"/>
-    <rect x="925" y="230" width="122" height="26"/>
-    <rect x="1210" y="236" width="170" height="20"/>
-  </g>
-  <g fill="#292541">
-    <rect x="98" y="236" width="118" height="3"/>
-    <rect x="464" y="234" width="138" height="3"/>
-    <rect x="796" y="238" width="114" height="3"/>
-    <rect x="1216" y="236" width="158" height="3"/>
-  </g>
-  <g fill="#3a3558">
-    <rect x="0" y="269" width="1440" height="2"/>
-    <rect x="118" y="244" width="42" height="2"/>
-    <rect x="492" y="244" width="66" height="2"/>
-    <rect x="842" y="248" width="48" height="2"/>
-    <rect x="1262" y="246" width="60" height="2"/>
-  </g>
-  <g class="sign-a">
-    <rect x="492" y="207" width="80" height="20" fill="#171526" stroke="#a855f7" stroke-width="2"/>
-    <rect x="500" y="214" width="22" height="5" fill="#21e6d0"/>
-    <rect x="527" y="214" width="12" height="5" fill="#ff4fa3"/>
-    <rect x="544" y="214" width="18" height="5" fill="#a855f7"/>
+  <g fill="#24213e">
+    <rect x="326" y="266" width="12" height="16"/>
+    <rect x="591" y="250" width="22" height="22"/>
+    <rect x="600" y="230" width="4" height="20"/>
+    <rect x="774" y="252" width="14" height="28"/>
+    <rect x="780" y="230" width="3" height="22"/>
+    <rect x="885" y="252" width="14" height="24"/>
+    <rect x="1152" y="250" width="14" height="28"/>
+    <rect x="1158" y="232" width="3" height="18"/>
+    <rect x="1247" y="260" width="14" height="26"/>
   </g>
   <g>
-    <rect x="946" y="202" width="80" height="20" fill="#171526" stroke="#21e6d0" stroke-width="2"/>
-    <rect x="954" y="209" width="14" height="6" fill="#21e6d0" opacity=".75"/>
-    <rect x="973" y="209" width="36" height="2" fill="#f0c75e" opacity=".75"/>
-    <rect x="973" y="214" width="22" height="2" fill="#a855f7" opacity=".75"/>
+    <rect class="beacon-a" x="601" y="224" width="3" height="3" fill="#21e6d0"/>
+    <rect class="beacon-b" x="781" y="224" width="3" height="3" fill="#ff4fa3"/>
+    <rect class="beacon-a" x="1158" y="227" width="3" height="3" fill="#21e6d0"/>
+    <rect class="beacon-b" x="1253" y="254" width="3" height="3" fill="#f0c75e"/>
   </g>
-  <g fill="#21e6d0" opacity=".3">
-    <rect x="154" y="238" width="3" height="3"/>
-    <rect x="337" y="244" width="3" height="3"/>
-    <rect x="582" y="232" width="3" height="3"/>
-    <rect x="748" y="240" width="3" height="3"/>
-    <rect x="1061" y="236" width="3" height="3"/>
-    <rect x="1235" y="246" width="3" height="3"/>
-    <rect x="1344" y="228" width="3" height="3"/>
+
+  <!-- mid-ground city blocks -->
+  <g fill="#181a32" stroke="#2a2948" stroke-width="1">
+    <rect x="16" y="336" width="104" height="124"/>
+    <rect x="138" y="310" width="74" height="150"/>
+    <rect x="246" y="322" width="84" height="138"/>
+    <rect x="354" y="292" width="86" height="168"/>
+    <rect x="478" y="322" width="82" height="138"/>
+    <rect x="588" y="306" width="62" height="154"/>
+    <rect x="678" y="316" width="92" height="144"/>
+    <rect x="804" y="274" width="66" height="186"/>
+    <rect x="886" y="318" width="70" height="142"/>
+    <rect x="1114" y="302" width="74" height="158"/>
+    <rect x="1210" y="276" width="84" height="184"/>
+    <rect x="1324" y="320" width="72" height="140"/>
+  </g>
+  <g opacity=".8">
+    <rect x="155" y="328" width="45" height="104" fill="url(#win-mid)"/>
+    <rect x="371" y="312" width="56" height="118" fill="url(#win-warm)"/>
+    <rect x="693" y="330" width="64" height="102" fill="url(#win-cool)"/>
+    <rect x="816" y="294" width="44" height="132" fill="url(#win-mid)"/>
+    <rect x="1226" y="298" width="54" height="132" fill="url(#win-warm)"/>
+    <rect x="1338" y="336" width="48" height="96" fill="url(#win-cool)"/>
+  </g>
+
+  <!-- central neon tower and holographic screen -->
+  <g>
+    <rect x="974" y="242" width="114" height="218" fill="#17182e" stroke="#3e3562" stroke-width="1"/>
+    <rect x="984" y="252" width="94" height="194" fill="url(#tower-grid)"/>
+    <rect x="990" y="234" width="82" height="8" fill="#272743"/>
+    <rect x="1002" y="222" width="58" height="12" fill="#22223d"/>
+    <rect x="1017" y="196" width="28" height="26" fill="#1c1d35"/>
+    <rect x="1028" y="154" width="6" height="42" fill="#2e2d50"/>
+    <rect x="1029" y="138" width="4" height="16" fill="#5b5790"/>
+    <rect class="beacon-b" x="1026" y="132" width="10" height="6" fill="#21e6d0"/>
+    <rect x="1013" y="205" width="36" height="4" fill="#a855f7" opacity=".75"/>
+    <rect x="1021" y="216" width="20" height="2" fill="#ff4fa3" opacity=".65"/>
+    <rect x="1078" y="276" width="4" height="99" fill="#21e6d0" opacity=".38"/>
+    <rect x="1084" y="276" width="2" height="99" fill="#a855f7" opacity=".5"/>
+
+    <g class="holo-screen">
+      <rect x="986" y="258" width="90" height="58" fill="#1e1430" stroke="#a855f7" stroke-width="2"/>
+      <rect x="990" y="262" width="82" height="50" fill="#07151e"/>
+      <rect x="990" y="262" width="82" height="50" fill="url(#screen-lines)" opacity=".7"/>
+      <text x="1005" y="289" fill="#75f4e7" font-family="monospace" font-size="20" font-weight="700" letter-spacing="1">ARENA</text>
+      <text x="998" y="301" fill="#a855f7" font-family="monospace" font-size="7" letter-spacing="1">TRAINING // 001</text>
+      <rect class="scan-bar" x="992" y="264" width="78" height="2" fill="#75f4e7" opacity=".24"/>
+      <rect x="1088" y="262" width="3" height="4" fill="#ff4fa3"/>
+      <rect x="1088" y="308" width="3" height="4" fill="#21e6d0"/>
+    </g>
+  </g>
+
+  <!-- right-side broadcast tower -->
+  <g>
+    <rect x="1214" y="272" width="76" height="188" fill="#1b1a34" stroke="#332c52" stroke-width="1"/>
+    <rect x="1220" y="300" width="50" height="72" fill="url(#win-cool)"/>
+    <rect x="1226" y="282" width="52" height="14" fill="#21142c"/>
+    <rect x="1230" y="285" width="30" height="3" fill="#ff4fa3"/>
+    <rect x="1230" y="291" width="18" height="2" fill="#a855f7"/>
+    <rect x="1277" y="282" width="2" height="14" fill="#21e6d0" opacity=".7"/>
+    <rect x="1251" y="250" width="2" height="22" fill="#46426c"/>
+    <rect class="beacon-a" x="1248" y="246" width="8" height="4" fill="#ff4fa3"/>
+    <rect x="1300" y="312" width="22" height="78" fill="#121326"/>
+    <rect x="1303" y="320" width="14" height="3" fill="#a855f7" opacity=".6"/>
+    <rect x="1303" y="330" width="10" height="2" fill="#21e6d0" opacity=".45"/>
+    <rect x="1303" y="340" width="14" height="2" fill="#ff4fa3" opacity=".4"/>
+  </g>
+
+  <!-- left-side low data blocks -->
+  <g opacity=".75">
+    <rect x="24" y="366" width="122" height="6" fill="#292745"/>
+    <rect x="38" y="372" width="40" height="2" fill="#a855f7" opacity=".55"/>
+    <rect x="150" y="350" width="56" height="2" fill="#21e6d0" opacity=".38"/>
+    <rect x="360" y="338" width="78" height="2" fill="#ff4fa3" opacity=".32"/>
+    <rect x="496" y="358" width="44" height="3" fill="#f0c75e" opacity=".32"/>
+    <rect x="688" y="344" width="68" height="2" fill="#21e6d0" opacity=".3"/>
+  </g>
+
+  <!-- elevated rail with a slow pixel train -->
+  <g>
+    <rect x="0" y="350" width="550" height="5" fill="#292742"/>
+    <rect x="0" y="348" width="550" height="2" fill="#5d5481"/>
+    <rect x="128" y="355" width="8" height="38" fill="#211f38"/>
+    <rect x="436" y="355" width="8" height="38" fill="#211f38"/>
+    <rect x="164" y="335" width="228" height="15" fill="#272740"/>
+    <rect x="167" y="337" width="12" height="11" fill="#a855f7" opacity=".7"/>
+    <rect x="183" y="339" width="14" height="5" fill="#21e6d0" opacity=".7"/>
+    <rect x="201" y="339" width="14" height="5" fill="#21e6d0" opacity=".44"/>
+    <rect x="219" y="339" width="14" height="5" fill="#f0c75e" opacity=".64"/>
+    <rect x="237" y="339" width="14" height="5" fill="#21e6d0" opacity=".52"/>
+    <rect x="255" y="339" width="14" height="5" fill="#21e6d0" opacity=".34"/>
+    <rect x="273" y="339" width="14" height="5" fill="#f0c75e" opacity=".72"/>
+    <rect x="291" y="339" width="14" height="5" fill="#21e6d0" opacity=".5"/>
+    <rect x="309" y="339" width="14" height="5" fill="#21e6d0" opacity=".28"/>
+    <rect x="327" y="339" width="14" height="5" fill="#ff4fa3" opacity=".55"/>
+    <rect x="345" y="339" width="14" height="5" fill="#21e6d0" opacity=".55"/>
+    <rect x="364" y="339" width="14" height="5" fill="#f0c75e" opacity=".45"/>
+    <rect x="384" y="339" width="5" height="8" fill="#a855f7" opacity=".8"/>
+    <rect x="164" y="347" width="228" height="1" fill="#75f4e7" opacity=".3"/>
+  </g>
+
+  <!-- street floor and perspective grid -->
+  <g fill="none" stroke="#343152" stroke-width="1" opacity=".7">
+    <rect x="0" y="384" width="1440" height="76" fill="#0c1020" stroke="none"/>
+    <path d="M0 384h1440M0 396h1440M0 410h1440M0 428h1440M0 452h1440"/>
+    <path d="M720 384 58 460M720 384 176 460M720 384 296 460M720 384 416 460M720 384 536 460M720 384 646 460M720 384 720 460M720 384 794 460M720 384 904 460M720 384 1024 460M720 384 1144 460M720 384 1264 460M720 384 1382 460"/>
+  </g>
+  <g opacity=".35">
+    <rect x="0" y="383" width="1440" height="2" fill="#a855f7"/>
+    <rect x="516" y="395" width="2" height="2" fill="#21e6d0"/>
+    <rect x="897" y="409" width="3" height="2" fill="#ff4fa3"/>
+    <rect x="1136" y="427" width="3" height="2" fill="#21e6d0"/>
+    <rect x="306" y="450" width="4" height="2" fill="#f0c75e"/>
+  </g>
+
+  <!-- nearest silhouettes -->
+  <g fill="#0b0d18">
+    <rect x="0" y="398" width="66" height="62"/>
+    <rect x="50" y="386" width="46" height="74"/>
+    <rect x="1188" y="402" width="60" height="58"/>
+    <rect x="1344" y="388" width="96" height="72"/>
+  </g>
+  <g>
+    <rect x="18" y="410" width="22" height="3" fill="#21e6d0" opacity=".45"/>
+    <rect x="60" y="400" width="22" height="2" fill="#a855f7" opacity=".55"/>
+    <rect x="1210" y="420" width="20" height="2" fill="#ff4fa3" opacity=".45"/>
+    <rect x="1362" y="402" width="38" height="3" fill="#21e6d0" opacity=".35"/>
+  </g>
+
+  <!-- animated window beds over the main street front -->
+  <g class="city-lights">
+    <rect x="28" y="354" width="78" height="32" fill="url(#win-cool)" opacity=".42"/>
+    <rect x="360" y="310" width="72" height="42" fill="url(#win-warm)" opacity=".46"/>
+    <rect x="710" y="330" width="52" height="49" fill="url(#win-cool)" opacity=".4"/>
+    <rect x="902" y="332" width="44" height="52" fill="url(#win-mid)" opacity=".5"/>
+    <rect x="1126" y="314" width="48" height="60" fill="url(#win-mid)" opacity=".4"/>
+    <rect x="1228" y="382" width="48" height="30" fill="url(#win-cool)" opacity=".5"/>
+    <rect x="1338" y="336" width="44" height="48" fill="url(#win-warm)" opacity=".44"/>
+  </g>
+
+  <!-- scattered facade lights and gates -->
+  <g>
+    <rect x="19" y="380" width="2" height="2" fill="#21e6d0" opacity=".5"/>
+    <rect x="98" y="386" width="2" height="2" fill="#f0c75e" opacity=".45"/>
+    <rect x="373" y="344" width="2" height="2" fill="#ff4fa3" opacity=".4"/>
+    <rect x="487" y="362" width="2" height="2" fill="#21e6d0" opacity=".4"/>
+    <rect x="693" y="356" width="2" height="2" fill="#a855f7" opacity=".48"/>
+    <rect x="823" y="320" width="2" height="2" fill="#f0c75e" opacity=".47"/>
+    <rect x="902" y="352" width="2" height="2" fill="#21e6d0" opacity=".4"/>
+    <rect x="1130" y="342" width="2" height="2" fill="#ff4fa3" opacity=".38"/>
+    <rect x="1311" y="350" width="2" height="2" fill="#21e6d0" opacity=".47"/>
+    <rect x="1361" y="390" width="2" height="2" fill="#f0c75e" opacity=".4"/>
   </g>
 </svg>
